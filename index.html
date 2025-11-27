@@ -11,446 +11,450 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23111827%22 rx=%2220%22/><text x=%2250%22 y=%2250%22 font-size=%2260%22 text-anchor=%22middle%22 dy=%22.35em%22>🦡</text></svg>">
     <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23111827%22/><text x=%2250%22 y=%2250%22 font-size=%2260%22 text-anchor=%22middle%22 dy=%22.35em%22>🦡</text></svg>">
 
-    <!-- Tailwind -->
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- React -->
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    
-    <!-- Babel -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
     <style>
-        body { -webkit-tap-highlight-color: transparent; background-color: #f3f4f6; font-family: -apple-system, system-ui, sans-serif; }
+        body { -webkit-tap-highlight-color: transparent; font-family: -apple-system, system-ui, sans-serif; }
         .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
         
-        /* Emergency UI */
-        #loading-screen { padding: 40px; text-align: center; font-size: 1.2rem; color: #666; }
-        #emergency-controls { padding: 10px; background: #fee2e2; border-bottom: 1px solid #ef4444; text-align: center; }
-        #error-log { color: red; font-family: monospace; padding: 20px; white-space: pre-wrap; font-size: 12px; }
+        /* Dark Mode Colors override */
+        .dark { background-color: #111827; color: #f3f4f6; }
+        .dark .bg-card { background-color: #1f2937; border-color: #374151; }
+        .dark .text-sub { color: #9ca3af; }
         
-        @media print {
-            .main-app, #emergency-controls { display: none !important; }
-            #print-section { display: block !important; }
-        }
+        /* Light Mode Defaults */
+        .bg-card { background-color: #ffffff; border-color: #e5e7eb; }
+        .text-sub { color: #6b7280; }
     </style>
 </head>
-<body>
+<body class="bg-gray-50 text-gray-900 transition-colors duration-200">
 
-    <!-- EMERGENCY CONTROLS (HTML Only, works even if React breaks) -->
-    <div id="emergency-controls">
-        <p style="margin-bottom: 5px; font-weight: bold; color: #b91c1c;">App not working?</p>
-        <button onclick="hardReset()" style="background: #dc2626; color: white; padding: 8px 16px; border-radius: 8px; border: none; font-weight: bold;">
-            ⚠️ Reset Data & Fix
-        </button>
+    <!-- APP CONTAINER -->
+    <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col relative border-x border-gray-200 dark:border-gray-800 shadow-2xl">
+        
+        <!-- HEADER -->
+        <div class="p-6 pb-2 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-black flex items-center gap-2 uppercase tracking-tighter">
+                    <span class="text-3xl">🦡</span> Comeback
+                </h1>
+                <p id="header-date" class="text-xs font-bold text-sub uppercase tracking-widest mt-1">TODAY</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="text-right">
+                    <div class="flex items-center text-orange-600 font-bold justify-end">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z"></path></svg>
+                        <span id="streak-display">0</span>
+                    </div>
+                    <div id="points-display" class="text-sm font-bold px-2 py-0.5 rounded bg-yellow-400 text-black mt-1 inline-block">0 Pts</div>
+                </div>
+                <button onclick="toggleTheme()" class="p-2 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-yellow-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT AREA -->
+        <main id="main-content" class="flex-1 p-6 overflow-y-auto pb-24 fade-in">
+            <!-- Content injected by JS -->
+        </main>
+
+        <!-- BOTTOM NAV -->
+        <div class="fixed bottom-0 left-0 right-0 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-2 pb-safe flex justify-around items-center z-50 max-w-md mx-auto">
+            <button onclick="renderDashboard()" class="flex flex-col items-center p-2 text-gray-400 hover:text-purple-600 w-1/5 nav-btn" id="nav-dashboard">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                <span class="text-[10px] font-bold mt-1">HOME</span>
+            </button>
+            <button onclick="renderSkincare()" class="flex flex-col items-center p-2 text-gray-400 hover:text-purple-600 w-1/5 nav-btn" id="nav-skincare">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                <span class="text-[10px] font-bold mt-1">SKIN</span>
+            </button>
+            <button onclick="renderHabits()" class="flex flex-col items-center p-2 text-gray-400 hover:text-purple-600 w-1/5 nav-btn" id="nav-habits">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                <span class="text-[10px] font-bold mt-1">HABITS</span>
+            </button>
+            <button onclick="renderBody()" class="flex flex-col items-center p-2 text-gray-400 hover:text-purple-600 w-1/5 nav-btn" id="nav-body">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <span class="text-[10px] font-bold mt-1">BODY</span>
+            </button>
+            <button onclick="renderCalendar()" class="flex flex-col items-center p-2 text-gray-400 hover:text-purple-600 w-1/5 nav-btn" id="nav-calendar">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <span class="text-[10px] font-bold mt-1">HISTORY</span>
+            </button>
+        </div>
     </div>
 
-    <div id="loading-screen">Loading App...</div>
-    <div id="error-log"></div>
-    <div id="root"></div>
-
+    <!-- JAVASCRIPT LOGIC -->
     <script>
-        // 1. HARD RESET FUNCTION
-        function hardReset() {
-            if(confirm("This will delete all saved data to fix the crash. Are you sure?")) {
-                localStorage.clear();
-                window.location.reload();
-            }
-        }
-
-        // 2. ERROR CATCHER
-        window.onerror = function(msg, url, lineNo, columnNo, error) {
-            document.getElementById('loading-screen').style.display = 'none';
-            document.getElementById('error-log').innerText += `Error: ${msg}\nLine: ${lineNo}\n`;
-            return false;
-        };
-    </script>
-
-    <script type="text/babel">
-        // --- REACT CODE STARTS HERE ---
+        // --- STATE ---
+        let activeDate = new Date().toISOString().split('T')[0];
+        let currentView = 'dashboard';
+        let isDarkMode = localStorage.getItem('glow_theme') === 'dark';
         
-        const { useState, useEffect, useMemo, useRef } = React;
+        let config = JSON.parse(localStorage.getItem('glow_config')) || {
+            habits: ['Drink 2L Water', 'Read 10 Pages', 'Workout'],
+            badHabits: ['Sugar', 'Doomscrolling'],
+            skincareDay: ['Cleanser', 'Moisturizer', 'Sunscreen'],
+            skincareNight: ['Cleanser', 'Retinol', 'Moisturizer']
+        };
+        
+        let data = JSON.parse(localStorage.getItem('glow_data')) || {};
 
-        // Icons
-        const Icon = ({ path, className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>{path}</svg>;
-        const Icons = {
-            ChevronLeft: (p) => <Icon {...p} path={<polyline points="15 18 9 12 15 6"></polyline>} />,
-            ChevronRight: (p) => <Icon {...p} path={<polyline points="9 18 15 12 9 6"></polyline>} />,
-            Trophy: (p) => <Icon {...p} path={<><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17"></path><path d="M14 14.66V17"></path><path d="M12 2v20"></path><path d="M12 2l-4 8h8l-4-8z"></path></>} />,
-            Activity: (p) => <Icon {...p} path={<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>} />,
-            Droplet: (p) => <Icon {...p} path={<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>} />,
-            Scale: (p) => <Icon {...p} path={<><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path></>} />,
-            Trash2: (p) => <Icon {...p} path={<><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></>} />,
-            Plus: (p) => <Icon {...p} path={<><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></>} />,
-            Check: (p) => <Icon {...p} path={<polyline points="20 6 9 17 4 12"></polyline>} />,
-            Sun: (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></>} />,
-            Moon: (p) => <Icon {...p} path={<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>} />,
-            Flame: (p) => <Icon {...p} path={<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.1.2-2.2.5-3.3.5-.1 1.2-.5 1.5-.5z"></path>} />,
-            Skull: (p) => <Icon {...p} path={<><circle cx="9" cy="12" r="1"></circle><circle cx="15" cy="12" r="1"></circle><path d="M8 20v2h8v-2"></path><path d="M12.5 17l-.5-1-.5 1h1z"></path><path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"></path></>} />,
-            LayoutDashboard: (p) => <Icon {...p} path={<><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></>} />,
-            Ruler: (p) => <Icon {...p} path={<><path d="M2 12h20"></path><path d="M6 12v-2"></path><path d="M10 12v-4"></path><path d="M14 12v-2"></path><path d="M18 12v-4"></path></>} />,
-            Calendar: (p) => <Icon {...p} path={<><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></>} />,
-            Download: (p) => <Icon {...p} path={<><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></>} />,
-            Upload: (p) => <Icon {...p} path={<><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></>} />,
-            FileText: (p) => <Icon {...p} path={<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></>} />,
-            RefreshCw: (p) => <Icon {...p} path={<><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></>} />,
-            Save: (p) => <Icon {...p} path={<><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></>} />
+        // --- UTILS ---
+        const save = () => {
+            localStorage.setItem('glow_config', JSON.stringify(config));
+            localStorage.setItem('glow_data', JSON.stringify(data));
+            updateHeader();
         };
 
-        // --- SAFE DATA HANDLING ---
-        function safeJsonParse(key, fallback) {
-            try {
-                const item = localStorage.getItem(key);
-                return item ? JSON.parse(item) : fallback;
-            } catch (e) {
-                console.error("Data Reset for " + key);
-                return fallback;
+        const getDayData = (date) => {
+            if (!data[date]) {
+                data[date] = {
+                    habits: {}, badHabits: {}, skincare: { day: {}, night: {} },
+                    measurements: {}, points: 0
+                };
             }
-        }
+            return data[date];
+        };
 
-        function getDataForDay(data, dateKey) {
-            const day = data[dateKey] || {};
-            return {
-                habits: day.habits || {},
-                badHabits: day.badHabits || {},
-                skincare: day.skincare || { day: {}, night: {} },
-                measurements: {
-                    weight: (day.measurements && day.measurements.weight) || '',
-                    height: (day.measurements && day.measurements.height) || '',
-                    waist: (day.measurements && day.measurements.waist) || '',
-                    hips: (day.measurements && day.measurements.hips) || '',
-                    chest: (day.measurements && day.measurements.chest) || '',
-                    stomach: (day.measurements && day.measurements.stomach) || '',
-                    biceps: (day.measurements && day.measurements.biceps) || '',
-                    thighs: (day.measurements && day.measurements.thighs) || '',
-                    calves: (day.measurements && day.measurements.calves) || ''
-                },
-                points: day.points || 0
-            };
-        }
+        const calculatePoints = (day) => {
+            let points = 0;
+            // Habits
+            config.habits.forEach(h => { if(day.habits[h]) points += 10; });
+            config.badHabits.forEach(h => { if(day.badHabits[h]) points -= 10; });
+            // Skincare
+            config.skincareDay.forEach(i => { if(day.skincare.day[i]) points += 5; });
+            config.skincareNight.forEach(i => { if(day.skincare.night[i]) points += 5; });
+            // Weight
+            if(day.measurements && day.measurements.weight) points += 20;
+            
+            day.points = points;
+            return points;
+        };
 
-        // --- COMPONENTS ---
+        const updateHeader = () => {
+            const day = getDayData(activeDate);
+            const pts = calculatePoints(day);
+            
+            // Update Date Display
+            const dateObj = new Date(activeDate);
+            document.getElementById('header-date').innerText = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+            
+            // Update Points
+            const ptsEl = document.getElementById('points-display');
+            ptsEl.innerText = `${pts} Pts`;
+            ptsEl.className = `text-sm font-bold px-2 py-0.5 rounded mt-1 inline-block ${pts >= 0 ? 'bg-yellow-400 text-black' : 'bg-red-500 text-white'}`;
 
-        const InputField = ({ label, field, unit, value, onChange, isDarkMode }) => (
-            <div className={`p-4 rounded-xl border shadow-sm ${isDarkMode ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-100'}`}>
-                <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">{label}</label>
-                <div className="flex items-end gap-2">
-                    <input 
-                        type="text" 
-                        inputMode="decimal" 
-                        value={value} 
-                        onChange={(e) => {
-                            if (e.target.value === '' || /^\d*\.?\d*$/.test(e.target.value)) {
-                                onChange(field, e.target.value);
-                            }
-                        }} 
-                        className={`text-xl font-bold w-full outline-none border-b bg-transparent ${isDarkMode ? 'text-white border-gray-700' : 'text-gray-900 border-gray-100'}`} 
-                        placeholder="0.0" 
-                    />
-                    <span className="text-xs text-gray-400 mb-1">{unit}</span>
+            // Update Streak
+            let streak = 0;
+            let d = new Date();
+            for(let i=0; i<365; i++) {
+                let k = d.toISOString().split('T')[0];
+                if(data[k] && data[k].points > 0) streak++;
+                else if(i > 0 && (!data[k] || data[k].points === 0)) break;
+                d.setDate(d.getDate() - 1);
+            }
+            document.getElementById('streak-display').innerText = streak;
+
+            // Save changes (re-trigger calc)
+            localStorage.setItem('glow_data', JSON.stringify(data));
+        };
+
+        // --- NAVIGATION ---
+        const setActiveNav = (id) => {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-purple-600');
+                btn.classList.add('text-gray-400');
+            });
+            document.getElementById('nav-'+id).classList.add('text-purple-600');
+            document.getElementById('nav-'+id).classList.remove('text-gray-400');
+        };
+
+        const changeDate = (days) => {
+            const d = new Date(activeDate);
+            d.setDate(d.getDate() + days);
+            activeDate = d.toISOString().split('T')[0];
+            updateHeader();
+            // Re-render current view
+            if(currentView === 'dashboard') renderDashboard();
+            else if(currentView === 'habits') renderHabits();
+            else if(currentView === 'skincare') renderSkincare();
+            else if(currentView === 'body') renderBody();
+            else if(currentView === 'calendar') renderCalendar();
+        };
+
+        // --- VIEWS ---
+
+        const renderDashboard = () => {
+            currentView = 'dashboard';
+            setActiveNav('dashboard');
+            const day = getDayData(activeDate);
+            const pts = calculatePoints(day);
+            
+            // Weight Stats
+            const dates = Object.keys(data).sort();
+            let startWeight = null, currentWeight = parseFloat(day.measurements?.weight);
+            for(let d of dates) { if(data[d]?.measurements?.weight) { startWeight = parseFloat(data[d].measurements.weight); break; } }
+            
+            let html = `
+                <div class="flex justify-between items-center p-4 rounded-2xl bg-card border shadow-sm mb-6">
+                    <button onclick="changeDate(-1)" class="p-2 text-2xl">←</button>
+                    <span class="font-bold text-lg">${new Date(activeDate).toLocaleDateString()}</span>
+                    <button onclick="changeDate(1)" class="p-2 text-2xl">→</button>
                 </div>
-            </div>
-        );
 
-        function ComebackApp() {
-            const [activeDate, setActiveDate] = useState(new Date().toISOString().split('T')[0]);
-            const [currentView, setCurrentView] = useState('dashboard');
-            const [isDarkMode, setIsDarkMode] = useState(() => safeJsonParse('glow_theme', false));
+                <div class="bg-gray-900 rounded-3xl p-6 text-white shadow-xl mb-6 relative overflow-hidden">
+                    <div class="flex justify-between items-start mb-4 relative z-10">
+                        <div><p class="text-gray-400 text-xs font-bold uppercase">Daily Score</p><h2 class="text-5xl font-black italic">${pts}</h2></div>
+                        <div class="bg-white/10 p-2 rounded-lg text-2xl">🏆</div>
+                    </div>
+                    <div class="w-full bg-gray-800 rounded-full h-3 mb-2"><div class="h-full transition-all duration-500 ${pts < 0 ? 'bg-red-500' : 'bg-yellow-400'}" style="width: ${Math.min(100, Math.max(0, pts))}%"></div></div>
+                    <p class="text-xs text-gray-400 font-medium">Target: 100 pts</p>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-card border shadow-sm mb-6">
+                    <div class="flex justify-between mb-3">
+                        <h3 class="font-bold flex gap-2">⚖️ Weight Journey</h3>
+                    </div>
+                    <div class="flex items-center gap-3 mb-4 p-2 rounded-xl border bg-gray-50 dark:bg-gray-900">
+                        <input type="number" placeholder="Log weight..." value="${day.measurements?.weight || ''}" onchange="updateMeasurement('weight', this.value)" class="flex-1 bg-transparent text-xl font-bold outline-none dark:text-white" />
+                        <span class="text-gray-400 text-sm font-bold pr-2">kg</span>
+                    </div>
+                    <p class="text-sm text-sub">
+                        ${startWeight ? `Started: ${startWeight}kg` : 'Log weight to start tracking.'} 
+                        ${currentWeight ? `• Now: ${currentWeight}kg` : ''}
+                    </p>
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+        };
+
+        const renderHabits = (tab = 'good') => {
+            currentView = 'habits';
+            setActiveNav('habits');
+            const day = getDayData(activeDate);
             
-            const [config, setConfig] = useState(() => safeJsonParse('glow_config', {
-                habits: ['Drink 2L Water', 'Read 10 Pages', 'Workout'],
-                badHabits: ['Sugar', 'Doomscrolling'],
-                skincareDay: ['Cleanser', 'Moisturizer', 'Sunscreen'],
-                skincareNight: ['Cleanser', 'Retinol', 'Moisturizer']
-            }));
-            
-            const [data, setData] = useState(() => safeJsonParse('glow_data', {}));
-
-            // Effects
-            useEffect(() => { localStorage.setItem('glow_config', JSON.stringify(config)); }, [config]);
-            useEffect(() => { localStorage.setItem('glow_data', JSON.stringify(data)); }, [data]);
-            useEffect(() => { localStorage.setItem('glow_theme', JSON.stringify(isDarkMode)); }, [isDarkMode]);
-
-            // Handlers
-            const updateDayData = (dateKey, section, payload) => {
-                setData(prev => {
-                    const current = getDataForDay(prev, dateKey);
-                    let updated = { ...current };
-                    
-                    if (section === 'habits') updated.habits = { ...current.habits, ...payload };
-                    else if (section === 'badHabits') updated.badHabits = { ...current.badHabits, ...payload };
-                    else if (section === 'skincare') {
-                        // Handle nested skincare updates carefully
-                        const mode = Object.keys(payload)[0]; // 'day' or 'night'
-                        updated.skincare = { 
-                            ...current.skincare, 
-                            [mode]: { ...current.skincare[mode], ...payload[mode] }
-                        };
-                    }
-                    else if (section === 'measurements') updated.measurements = { ...current.measurements, ...payload };
-
-                    // Points Logic
-                    let points = 0;
-                    Object.values(updated.habits).forEach(v => v && (points += 10));
-                    Object.values(updated.badHabits).forEach(v => v && (points -= 10));
-                    Object.values(updated.skincare.day || {}).forEach(v => v && (points += 5));
-                    Object.values(updated.skincare.night || {}).forEach(v => v && (points += 5));
-                    if (updated.measurements.weight) points += 20;
-                    updated.points = points;
-
-                    return { ...prev, [dateKey]: updated };
-                });
-            };
-
-            const toggleTheme = () => setIsDarkMode(!isDarkMode);
-            
-            const dayData = getDataForDay(data, activeDate);
-            
-            // Streak Logic
-            const streak = useMemo(() => {
-                let count = 0;
-                let d = new Date();
-                for (let i = 0; i < 365; i++) {
-                    const k = d.toISOString().split('T')[0];
-                    if ((data[k] && data[k].points > 0)) count++;
-                    else if (i > 0 && (!data[k] || data[k].points === 0)) break; // Break if missed day (skip today)
-                    d.setDate(d.getDate() - 1);
-                }
-                return count;
-            }, [data]);
-
-            // Views
-            const renderView = () => {
-                const cardClass = isDarkMode ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-100';
+            let list = tab === 'good' ? config.habits : config.badHabits;
+            let itemsHtml = list.map(h => {
+                const isChecked = tab === 'good' ? day.habits[h] : day.badHabits[h];
+                const bg = isChecked ? (tab==='good' ? 'bg-green-500 border-green-500' : 'bg-red-500 border-red-500') : 'border-gray-300';
+                const textStyle = isChecked ? (tab==='good' ? 'line-through text-gray-400' : 'text-red-600 font-bold') : '';
                 
-                if (currentView === 'dashboard') {
-                    // Weight Stats Logic
-                    const dates = Object.keys(data).sort();
-                    let startWeight = null;
-                    let currentWeight = parseFloat(dayData.measurements.weight) || null;
-                    for (const date of dates) { 
-                        if (data[date] && data[date].measurements && data[date].measurements.weight) { 
-                            startWeight = parseFloat(data[date].measurements.weight); 
-                            break; 
-                        } 
-                    }
-                    const diff = (currentWeight && startWeight) ? (currentWeight - startWeight).toFixed(1) : 0;
-
-                    return (
-                        <div className="space-y-6 animate-fade-in pb-24">
-                            {/* Date Nav */}
-                            <div className={`flex justify-between items-center p-4 rounded-2xl border shadow-sm ${cardClass}`}>
-                                <button onClick={() => { const d = new Date(activeDate); d.setDate(d.getDate() - 1); setActiveDate(d.toISOString().split('T')[0]); }} className="p-2"><Icons.ChevronLeft /></button>
-                                <span className={`font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{new Date(activeDate).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'})}</span>
-                                <button onClick={() => { const d = new Date(activeDate); d.setDate(d.getDate() + 1); setActiveDate(d.toISOString().split('T')[0]); }} className="p-2"><Icons.ChevronRight /></button>
-                            </div>
-
-                            {/* Score Card */}
-                            <div className="bg-gray-900 rounded-3xl p-6 text-white shadow-xl relative overflow-hidden">
-                                <div className="flex justify-between items-start mb-4 relative z-10">
-                                    <div><p className="text-gray-400 text-xs font-bold uppercase">Daily Score</p><h2 className="text-5xl font-black italic">{dayData.points}</h2></div>
-                                    <div className="bg-white/10 p-2 rounded-lg"><Icons.Trophy className="text-yellow-400" /></div>
-                                </div>
-                                <div className="w-full bg-gray-800 rounded-full h-3 mb-2"><div className={`h-full transition-all duration-500 ${dayData.points < 0 ? 'bg-red-500' : 'bg-yellow-400'}`} style={{ width: `${Math.min(100, Math.max(0, dayData.points))}%` }}></div></div>
-                            </div>
-
-                            {/* Weight Journey */}
-                            <div className={`p-5 rounded-2xl border shadow-sm ${isDarkMode ? 'bg-indigo-950/30 border-indigo-900' : 'bg-indigo-50 border-indigo-100'}`}>
-                                <div className="flex justify-between mb-3">
-                                    <h3 className={`font-bold flex gap-2 ${isDarkMode ? 'text-indigo-300' : 'text-indigo-900'}`}><Icons.Scale /> Weight Journey</h3>
-                                    {diff != 0 && <span className="text-xs font-bold px-2 py-1 rounded bg-white text-black">{diff > 0 ? '+' : ''}{diff}kg</span>}
-                                </div>
-                                <div className={`flex items-center gap-3 mb-4 p-2 rounded-xl border ${isDarkMode ? 'bg-gray-900 border-gray-800' : 'bg-white'}`}>
-                                    <input type="text" inputMode="decimal" placeholder="Log weight..." value={dayData.measurements.weight} onChange={(e) => { if(e.target.value === '' || /^\d*\.?\d*$/.test(e.target.value)) updateDayData(activeDate, 'measurements', {weight: e.target.value}) }} className="flex-1 bg-transparent text-xl font-bold outline-none" style={{color: isDarkMode ? 'white' : 'black'}} />
-                                    <span className="text-gray-400 text-sm font-bold pr-2">kg</span>
-                                </div>
-                                <p className={`text-sm ${isDarkMode ? 'text-indigo-200' : 'text-indigo-800'}`}>
-                                    {startWeight ? `Started at ${startWeight}kg. ${currentWeight ? `Now ${currentWeight}kg.` : ''}` : "Log weight to start tracking."}
-                                </p>
-                            </div>
-                        </div>
-                    );
-                }
-
-                if (currentView === 'habits') {
-                    const [tab, setTab] = useState('good');
-                    const [newItem, setNewItem] = useState('');
-                    
-                    return (
-                        <div className="pb-24 animate-fade-in">
-                            <div className={`flex p-1 rounded-xl mb-6 ${isDarkMode ? 'bg-gray-900' : 'bg-gray-200'}`}>
-                                <button onClick={() => setTab('good')} className={`flex-1 py-2 rounded-lg font-bold ${tab==='good' ? 'bg-white shadow text-green-600' : 'text-gray-500'}`}>Build</button>
-                                <button onClick={() => setTab('bad')} className={`flex-1 py-2 rounded-lg font-bold ${tab==='bad' ? 'bg-white shadow text-red-600' : 'text-gray-500'}`}>Break</button>
-                            </div>
-                            <div className="space-y-3">
-                                {tab === 'good' ? config.habits.map((h, i) => (
-                                    <div key={i} className={`flex justify-between p-4 rounded-xl border ${cardClass}`}>
-                                        <div onClick={() => updateDayData(activeDate, 'habits', {[h]: !dayData.habits[h]})} className="flex gap-3 items-center flex-1 cursor-pointer">
-                                            <div className={`w-6 h-6 rounded border-2 flex items-center justify-center ${dayData.habits[h] ? 'bg-green-500 border-green-500' : 'border-gray-300'}`}>{dayData.habits[h] && <Icons.Check className="text-white w-4 h-4"/>}</div>
-                                            <span className={`${dayData.habits[h] ? 'line-through text-gray-400' : (isDarkMode ? 'text-white' : 'text-black')}`}>{h}</span>
-                                        </div>
-                                        <button onClick={() => setConfig(p => ({...p, habits: p.habits.filter(x => x !== h)}))} className="text-gray-400"><Icons.Trash2 className="w-4 h-4" /></button>
-                                    </div>
-                                )) : config.badHabits.map((h, i) => (
-                                    <div key={i} className={`flex justify-between p-4 rounded-xl border ${dayData.badHabits[h] ? 'bg-red-50 border-red-200' : cardClass}`}>
-                                        <div onClick={() => updateDayData(activeDate, 'badHabits', {[h]: !dayData.badHabits[h]})} className="flex gap-3 items-center flex-1 cursor-pointer">
-                                            <div className={`w-6 h-6 rounded border-2 flex items-center justify-center ${dayData.badHabits[h] ? 'bg-red-500 border-red-500' : 'border-gray-300'}`}>{dayData.badHabits[h] && <Icons.Check className="text-white w-4 h-4"/>}</div>
-                                            <span className={`${dayData.badHabits[h] ? 'text-red-600 font-bold' : (isDarkMode ? 'text-white' : 'text-black')}`}>{h}</span>
-                                        </div>
-                                        <button onClick={() => setConfig(p => ({...p, badHabits: p.badHabits.filter(x => x !== h)}))} className="text-gray-400"><Icons.Trash2 className="w-4 h-4" /></button>
-                                    </div>
-                                ))}
-                            </div>
-                            <div className="mt-6 flex gap-2">
-                                <input type="text" placeholder="Add habit..." value={newItem} onChange={e => setNewItem(e.target.value)} className={`flex-1 p-3 rounded-xl border ${isDarkMode ? 'bg-gray-800 text-white border-gray-700' : 'bg-white'}`} />
-                                <button onClick={() => { if(newItem.trim()){ if(tab==='good') setConfig(p => ({...p, habits: [...p.habits, newItem]})); else setConfig(p => ({...p, badHabits: [...p.badHabits, newItem]})); setNewItem(''); }}} className={`p-3 rounded-xl text-white ${tab==='good' ? 'bg-green-600' : 'bg-red-600'}`}><Icons.Plus /></button>
-                            </div>
-                        </div>
-                    );
-                }
-
-                if (currentView === 'skincare') {
-                    const [mode, setMode] = useState('day');
-                    const [newItem, setNewItem] = useState('');
-                    const list = mode === 'day' ? config.skincareDay : config.skincareNight;
-                    const log = mode === 'day' ? dayData.skincare.day : dayData.skincare.night;
-
-                    return (
-                        <div className="pb-24 animate-fade-in">
-                            <div className={`flex p-1 rounded-xl mb-6 ${isDarkMode ? 'bg-gray-900' : 'bg-gray-200'}`}>
-                                <button onClick={() => setMode('day')} className={`flex-1 py-2 rounded-lg font-bold ${mode==='day' ? 'bg-white shadow text-blue-600' : 'text-gray-500'}`}>AM</button>
-                                <button onClick={() => setMode('night')} className={`flex-1 py-2 rounded-lg font-bold ${mode==='night' ? 'bg-white shadow text-indigo-600' : 'text-gray-500'}`}>PM</button>
-                            </div>
-                            <div className="space-y-3">
-                                {list.map((item, idx) => (
-                                    <div key={idx} className={`flex justify-between p-4 rounded-xl border ${cardClass}`}>
-                                        <div onClick={() => updateDayData(activeDate, 'skincare', {[mode]: {[item]: !log[item]}})} className="flex gap-3 items-center flex-1 cursor-pointer">
-                                            <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${log[item] ? 'bg-blue-500 border-blue-500' : 'border-gray-300'}`}>{log[item] && <Icons.Check className="text-white w-3 h-3"/>}</div>
-                                            <span className={`${log[item] ? 'line-through text-gray-400' : (isDarkMode ? 'text-white' : 'text-black')}`}>{item}</span>
-                                        </div>
-                                        <button onClick={() => { if(mode==='day') setConfig(p=>({...p, skincareDay: p.skincareDay.filter(x=>x!==item)})); else setConfig(p=>({...p, skincareNight: p.skincareNight.filter(x=>x!==item)})); }} className="text-gray-400"><Icons.Trash2 className="w-4 h-4" /></button>
-                                    </div>
-                                ))}
-                            </div>
-                            <div className="mt-6 flex gap-2">
-                                <input type="text" placeholder="Add step..." value={newItem} onChange={e => setNewItem(e.target.value)} className={`flex-1 p-3 rounded-xl border ${isDarkMode ? 'bg-gray-800 text-white border-gray-700' : 'bg-white'}`} />
-                                <button onClick={() => { if(newItem.trim()){ if(mode==='day') setConfig(p=>({...p, skincareDay: [...p.skincareDay, newItem]})); else setConfig(p=>({...p, skincareNight: [...p.skincareNight, newItem]})); setNewItem(''); }}} className="bg-blue-600 text-white p-3 rounded-xl"><Icons.Plus /></button>
-                            </div>
-                        </div>
-                    );
-                }
-
-                if (currentView === 'body') {
-                    return (
-                        <div className="pb-24 animate-fade-in">
-                            <h2 className={`text-xl font-black mb-4 uppercase ${isDarkMode ? 'text-white' : 'text-black'}`}>Body Stats</h2>
-                            <div className="grid grid-cols-2 gap-3">
-                                {['Weight', 'Height', 'Waist', 'Hips', 'Chest', 'Biceps', 'Thighs', 'Calves', 'Stomach'].map(f => (
-                                    <InputField key={f} label={f} field={f.toLowerCase()} unit={f === 'Height' ? 'cm' : (f === 'Weight' ? 'kg' : 'in')} value={dayData.measurements[f.toLowerCase()]} onChange={(fld, val) => updateDayData(activeDate, 'measurements', {[fld]: val})} isDarkMode={isDarkMode} />
-                                ))}
-                            </div>
-                        </div>
-                    );
-                }
-
-                if (currentView === 'calendar') {
-                    // Simple Backup logic
-                    const doBackup = () => {
-                        const blob = new Blob([JSON.stringify({data, config, theme: isDarkMode})], {type: 'application/json'});
-                        const url = URL.createObjectURL(blob);
-                        const a = document.createElement('a'); a.href = url; a.download = 'comeback_backup.json'; a.click();
-                    };
-                    const doRestore = (e) => {
-                        const file = e.target.files[0];
-                        const reader = new FileReader();
-                        reader.onload = ev => {
-                            try {
-                                const b = JSON.parse(ev.target.result);
-                                if(b.data) { setData(b.data); setConfig(b.config || config); setIsDarkMode(b.theme || false); alert('Restored!'); }
-                            } catch(e) { alert('Error reading file'); }
-                        };
-                        reader.readAsText(file);
-                    };
-
-                    return (
-                        <div className="pb-24 space-y-4">
-                            <div className={`p-4 rounded-xl border ${cardClass}`}>
-                                <h3 className="font-bold mb-2 text-sm uppercase text-gray-500">Data Management</h3>
-                                <div className="flex gap-2">
-                                    <button onClick={doBackup} className="flex-1 bg-blue-100 text-blue-700 py-3 rounded-xl font-bold flex items-center justify-center gap-2"><Icons.Save /> Backup</button>
-                                    <label className="flex-1 bg-green-100 text-green-700 py-3 rounded-xl font-bold flex items-center justify-center gap-2 cursor-pointer">
-                                        <Icons.Upload /> Restore
-                                        <input type="file" className="hidden" onChange={doRestore} accept=".json" />
-                                    </label>
-                                </div>
-                            </div>
-                            <button onClick={() => window.print()} className="w-full bg-gray-900 text-white py-4 rounded-xl font-bold flex justify-center items-center gap-2"><Icons.FileText /> Export PDF</button>
-                        </div>
-                    );
-                }
-            };
-
-            return (
-                <div className={`min-h-screen ${isDarkMode ? 'bg-gray-950 text-white' : 'bg-gray-50 text-gray-900'} font-sans`}>
-                    
-                    {/* PRINT LAYOUT */}
-                    <div id="print-section" className="hidden p-8 bg-white text-black">
-                        <h1 className="text-3xl font-black mb-4">Comeback Log</h1>
-                        {Object.keys(data).sort().reverse().slice(0,30).map(k => {
-                            const d = data[k];
-                            return <div key={k} className="border-b py-2 flex justify-between"><span>{k}</span> <span className="font-bold">{d.points} pts</span></div>
-                        })}
+                return `
+                <div class="flex justify-between p-4 rounded-xl bg-card border mb-3 shadow-sm">
+                    <div onclick="toggleHabit('${h}', '${tab}')" class="flex gap-3 items-center flex-1 cursor-pointer">
+                        <div class="w-6 h-6 rounded border-2 flex items-center justify-center text-white ${bg}">${isChecked ? '✓' : ''}</div>
+                        <span class="${textStyle}">${h}</span>
                     </div>
+                    <button onclick="deleteConfig('${tab === 'good' ? 'habit' : 'badHabit'}', '${h}')" class="text-gray-400">🗑</button>
+                </div>`;
+            }).join('');
 
-                    {/* MAIN APP */}
-                    <div className={`main-app max-w-md mx-auto min-h-screen flex flex-col border-x ${isDarkMode ? 'border-gray-800' : 'border-gray-200'}`}>
-                        <div className="flex-1 p-6 overflow-y-auto">
-                            
-                            {/* HEADER */}
-                            <div className="flex justify-between items-center mb-6">
-                                <div>
-                                    <h1 className="text-2xl font-black flex items-center gap-2 uppercase"><span className="text-3xl">🦡</span> Comeback</h1>
-                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">{getDayName(activeDate)}</p>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <div className="text-right">
-                                        <div className="flex items-center text-orange-600 font-bold"><Icons.Flame className="w-4 h-4 mr-1"/> {streak}</div>
-                                        <div className={`text-sm font-bold px-2 py-1 rounded ${dayData.points >= 0 ? 'bg-yellow-400 text-black' : 'bg-red-500 text-white'}`}>{dayData.points}</div>
-                                    </div>
-                                    <button onClick={toggleTheme} className={`p-2 rounded-full ${isDarkMode ? 'bg-gray-800 text-yellow-400' : 'bg-gray-200 text-gray-600'}`}>
-                                        {isDarkMode ? <Icons.Sun className="w-5 h-5"/> : <Icons.Moon className="w-5 h-5"/>}
-                                    </button>
-                                </div>
-                            </div>
+            let html = `
+                <div class="flex p-1 rounded-xl mb-6 bg-gray-200 dark:bg-gray-800">
+                    <button onclick="renderHabits('good')" class="flex-1 py-2 rounded-lg font-bold ${tab==='good' ? 'bg-white shadow text-green-600' : 'text-gray-500'}">Build</button>
+                    <button onclick="renderHabits('bad')" class="flex-1 py-2 rounded-lg font-bold ${tab==='bad' ? 'bg-white shadow text-red-600' : 'text-gray-500'}">Break</button>
+                </div>
+                ${itemsHtml}
+                <div class="mt-6 flex gap-2">
+                    <input type="text" id="new-habit-input" placeholder="Add habit..." class="flex-1 p-3 rounded-xl border bg-card outline-none dark:text-white" />
+                    <button onclick="addHabit('${tab}')" class="p-3 rounded-xl text-white ${tab==='good' ? 'bg-green-600' : 'bg-red-600'}">+</button>
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+        };
 
-                            {renderView()}
-                        </div>
+        const renderSkincare = (mode = 'day') => {
+            currentView = 'skincare';
+            setActiveNav('skincare');
+            const day = getDayData(activeDate);
+            let list = mode === 'day' ? config.skincareDay : config.skincareNight;
+            let log = mode === 'day' ? day.skincare.day : day.skincare.night;
 
-                        {/* NAV */}
-                        <div className={`fixed bottom-0 left-0 right-0 border-t p-2 flex justify-around pb-safe ${isDarkMode ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-200'}`}>
-                            {['dashboard', 'skincare', 'habits', 'body', 'calendar'].map(v => (
-                                <button key={v} onClick={() => setCurrentView(v)} className={`flex flex-col items-center p-2 rounded-lg ${currentView===v ? 'text-purple-600' : 'text-gray-400'}`}>
-                                    {v==='dashboard' && <Icons.LayoutDashboard className="w-6 h-6"/>}
-                                    {v==='skincare' && <Icons.Droplet className="w-6 h-6"/>}
-                                    {v==='habits' && <Icons.Activity className="w-6 h-6"/>}
-                                    {v==='body' && <Icons.Ruler className="w-6 h-6"/>}
-                                    {v==='calendar' && <Icons.Calendar className="w-6 h-6"/>}
-                                    <span className="text-[10px] font-bold uppercase mt-1">{v}</span>
-                                </button>
-                            ))}
-                        </div>
+            let itemsHtml = list.map(item => {
+                const isChecked = log[item];
+                return `
+                <div class="flex justify-between p-4 rounded-xl bg-card border mb-3 shadow-sm">
+                    <div onclick="toggleSkincare('${mode}', '${item}')" class="flex gap-3 items-center flex-1 cursor-pointer">
+                        <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center text-white ${isChecked ? 'bg-blue-500 border-blue-500' : 'border-gray-300'}">${isChecked ? '✓' : ''}</div>
+                        <span class="${isChecked ? 'line-through text-gray-400' : ''}">${item}</span>
+                    </div>
+                    <button onclick="deleteConfig('skin${mode === 'day' ? 'Day' : 'Night'}', '${item}')" class="text-gray-400">🗑</button>
+                </div>`;
+            }).join('');
+
+            let html = `
+                <div class="flex p-1 rounded-xl mb-6 bg-gray-200 dark:bg-gray-800">
+                    <button onclick="renderSkincare('day')" class="flex-1 py-2 rounded-lg font-bold ${mode==='day' ? 'bg-white shadow text-blue-600' : 'text-gray-500'}">AM</button>
+                    <button onclick="renderSkincare('night')" class="flex-1 py-2 rounded-lg font-bold ${mode==='night' ? 'bg-white shadow text-indigo-600' : 'text-gray-500'}">PM</button>
+                </div>
+                ${itemsHtml}
+                <div class="mt-6 flex gap-2">
+                    <input type="text" id="new-skin-input" placeholder="Add step..." class="flex-1 p-3 rounded-xl border bg-card outline-none dark:text-white" />
+                    <button onclick="addSkincare('${mode}')" class="bg-blue-600 text-white p-3 rounded-xl">+</button>
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+        };
+
+        const renderBody = () => {
+            currentView = 'body';
+            setActiveNav('body');
+            const day = getDayData(activeDate);
+            const measurements = day.measurements || {};
+            const fields = ['Weight', 'Height', 'Waist', 'Hips', 'Chest', 'Biceps', 'Thighs', 'Calves', 'Stomach'];
+            
+            let html = `<h2 class="text-xl font-black mb-4 uppercase">Body Stats</h2><div class="grid grid-cols-2 gap-3">`;
+            
+            fields.forEach(f => {
+                const key = f.toLowerCase();
+                html += `
+                <div class="p-4 rounded-xl bg-card border shadow-sm">
+                    <label class="text-xs font-bold text-sub uppercase tracking-wider mb-1 block">${f}</label>
+                    <div class="flex items-end gap-2">
+                        <input type="number" value="${measurements[key] || ''}" onchange="updateMeasurement('${key}', this.value)" class="text-xl font-bold w-full outline-none border-b bg-transparent dark:text-white" placeholder="0.0" />
+                        <span class="text-xs text-sub mb-1">${f==='Height'?'cm':(f==='Weight'?'kg':'in')}</span>
+                    </div>
+                </div>`;
+            });
+            html += `</div>`;
+            document.getElementById('main-content').innerHTML = html;
+        };
+
+        const renderCalendar = () => {
+            currentView = 'calendar';
+            setActiveNav('calendar');
+            
+            // Simple Month View
+            const d = new Date(activeDate);
+            const month = d.getMonth();
+            const year = d.getFullYear();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            let gridHtml = '';
+            for(let i=1; i<=daysInMonth; i++) {
+                const dateKey = new Date(year, month, i).toISOString().split('T')[0];
+                const dayPts = data[dateKey]?.points || 0;
+                const hasData = data[dateKey]?.points > 0;
+                const isActive = dateKey === activeDate;
+                
+                gridHtml += `
+                <button onclick="activeDate='${dateKey}'; updateHeader(); renderCalendar();" class="aspect-square rounded-lg flex flex-col items-center justify-center relative border ${isActive ? 'bg-purple-600 text-white shadow-md border-purple-600' : 'bg-card border-gray-100 dark:border-gray-700'}">
+                    <span class="text-sm font-medium">${i}</span>
+                    ${hasData ? `<div class="w-1.5 h-1.5 rounded-full mt-1 ${isActive ? 'bg-white' : 'bg-green-500'}"></div>` : ''}
+                </button>`;
+            }
+
+            let html = `
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold">${d.toLocaleDateString('en-US', {month:'long', year:'numeric'})}</h2>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center mb-2 text-xs font-bold text-sub">
+                    <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+                </div>
+                <div class="grid grid-cols-7 gap-2 mb-8">${gridHtml}</div>
+                
+                <div class="p-4 rounded-xl bg-card border mb-4">
+                    <h3 class="font-bold mb-3 text-sm uppercase text-sub">Data Management</h3>
+                    <div class="flex gap-2">
+                        <button onclick="downloadBackup()" class="flex-1 bg-blue-100 text-blue-700 py-3 rounded-xl font-bold flex items-center justify-center gap-2">💾 Backup</button>
+                        <button onclick="document.getElementById('file-input').click()" class="flex-1 bg-green-100 text-green-700 py-3 rounded-xl font-bold flex items-center justify-center gap-2">📂 Restore</button>
+                        <input type="file" id="file-input" class="hidden" accept=".json" onchange="restoreBackup(this)" />
                     </div>
                 </div>
-            );
-        }
+                <button onclick="window.print()" class="w-full bg-gray-900 text-white py-4 rounded-xl font-bold">📄 Export PDF</button>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+        };
 
-        // --- RENDER ---
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<ComebackApp />);
-        
-        // Remove loading screen once rendered
-        setTimeout(() => document.getElementById('loading-screen').style.display = 'none', 100);
+        // --- ACTIONS ---
+        window.toggleHabit = (name, tab) => {
+            const day = getDayData(activeDate);
+            if(tab === 'good') day.habits[name] = !day.habits[name];
+            else day.badHabits[name] = !day.badHabits[name];
+            save(); renderHabits(tab);
+        };
+
+        window.toggleSkincare = (mode, item) => {
+            const day = getDayData(activeDate);
+            if(!day.skincare[mode]) day.skincare[mode] = {};
+            day.skincare[mode][item] = !day.skincare[mode][item];
+            save(); renderSkincare(mode);
+        };
+
+        window.updateMeasurement = (key, val) => {
+            const day = getDayData(activeDate);
+            if(!day.measurements) day.measurements = {};
+            day.measurements[key] = val;
+            save();
+        };
+
+        window.addHabit = (tab) => {
+            const val = document.getElementById('new-habit-input').value.trim();
+            if(!val) return;
+            if(tab==='good') config.habits.push(val); else config.badHabits.push(val);
+            save(); renderHabits(tab);
+        };
+
+        window.addSkincare = (mode) => {
+            const val = document.getElementById('new-skin-input').value.trim();
+            if(!val) return;
+            if(mode==='day') config.skincareDay.push(val); else config.skincareNight.push(val);
+            save(); renderSkincare(mode);
+        };
+
+        window.deleteConfig = (type, item) => {
+            if(type === 'habit') config.habits = config.habits.filter(x => x !== item);
+            else if(type === 'badHabit') config.badHabits = config.badHabits.filter(x => x !== item);
+            else if(type === 'skinDay') config.skincareDay = config.skincareDay.filter(x => x !== item);
+            else if(type === 'skinNight') config.skincareNight = config.skincareNight.filter(x => x !== item);
+            save();
+            if(type.includes('skin')) renderSkincare(type.includes('Day')?'day':'night');
+            else renderHabits(type==='habit'?'good':'bad');
+        };
+
+        window.toggleTheme = () => {
+            isDarkMode = !isDarkMode;
+            localStorage.setItem('glow_theme', isDarkMode ? 'dark' : 'light');
+            applyTheme();
+        };
+
+        const applyTheme = () => {
+            if(isDarkMode) document.body.classList.add('dark');
+            else document.body.classList.remove('dark');
+        };
+
+        // Backup/Restore
+        window.downloadBackup = () => {
+            const blob = new Blob([JSON.stringify({data, config, theme: isDarkMode})], {type: 'application/json'});
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `comeback_backup_${activeDate}.json`; a.click();
+        };
+
+        window.restoreBackup = (input) => {
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const b = JSON.parse(e.target.result);
+                    if(b.data) {
+                        data = b.data; config = b.config || config; isDarkMode = b.theme || false;
+                        save(); applyTheme(); updateHeader(); renderDashboard();
+                        alert('Data Restored!');
+                    }
+                } catch(err) { alert('Invalid file'); }
+            };
+            reader.readAsText(file);
+        };
+
+        // --- INIT ---
+        applyTheme();
+        updateHeader();
+        renderDashboard();
+
     </script>
 </body>
 </html>
