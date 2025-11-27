@@ -8,88 +8,147 @@
     <title>Comeback</title>
     
     <!-- ICON -->
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23111827%22 rx=%2220%22/><text x=%2250%22 y=%2250%22 font-size=%2260%22 text-anchor=%22middle%22 dy=%22.35em%22>🦡</text></svg>">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23111827%22/><text x=%2250%22 y=%2250%22 font-size=%2260%22 text-anchor=%22middle%22 dy=%22.35em%22>🦡</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231e293b%22 rx=%2220%22/><text x=%2250%22 y=%2250%22 font-size=%2260%22 text-anchor=%22middle%22 dy=%22.35em%22>🦡</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231e293b%22/><text x=%2250%22 y=%2250%22 font-size=%2260%22 text-anchor=%22middle%22 dy=%22.35em%22>🦡</text></svg>">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#0f172a', // Slate 950
+                        darkcard: '#1e293b', // Slate 800
+                        darkborder: '#334155', // Slate 700
+                    }
+                }
+            }
+        }
+    </script>
 
     <style>
-        body { -webkit-tap-highlight-color: transparent; font-family: -apple-system, system-ui, sans-serif; }
-        .hidden { display: none !important; }
-        .fade-in { animation: fadeIn 0.3s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        /* Base Settings */
+        body { 
+            -webkit-tap-highlight-color: transparent; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        
+        /* Custom Animations */
+        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Glassmorphism & Utilities */
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .dark .glass-nav {
+            background: rgba(15, 23, 42, 0.9); /* Darker glass for dark mode */
+            border-top: 1px solid #334155;
+        }
         .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+        .hidden { display: none !important; }
         
-        /* Dark Mode Colors override */
-        .dark { background-color: #111827; color: #f3f4f6; }
-        .dark .bg-card { background-color: #1f2937; border-color: #374151; }
-        .dark .text-sub { color: #9ca3af; }
+        /* Custom Scrollbar Hide */
+        ::-webkit-scrollbar { display: none; }
         
-        /* Light Mode Defaults */
-        .bg-card { background-color: #ffffff; border-color: #e5e7eb; }
-        .text-sub { color: #6b7280; }
+        /* Dark Mode Overrides */
+        .dark body { background-color: #0f172a; color: #f1f5f9; }
+        
+        /* Card Styles */
+        .card {
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
+        }
+        .dark .card {
+            background-color: #1e293b; /* Softer Dark Gray */
+            border-color: #334155;
+            color: #f1f5f9;
+        }
+        
+        /* Input Styles */
+        .input-box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #0f172a;
+        }
+        .dark .input-box {
+            background-color: #0f172a; /* Darker than card */
+            border-color: #334155;
+            color: #f1f5f9;
+        }
+        .dark .input-box::placeholder { color: #64748b; }
+
+        /* Secondary Text */
+        .text-sub { color: #64748b; }
+        .dark .text-sub { color: #94a3b8; }
     </style>
 </head>
-<body class="bg-gray-50 text-gray-900 transition-colors duration-200">
+<body class="bg-slate-50 text-slate-900 transition-colors duration-300">
 
     <!-- APP CONTAINER -->
-    <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col relative border-x border-gray-200 dark:border-gray-800 shadow-2xl">
+    <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col relative shadow-2xl bg-slate-50 dark:bg-darkbg">
         
         <!-- HEADER -->
-        <div class="p-6 pb-2 flex justify-between items-center">
+        <div class="px-6 pt-8 pb-4 flex justify-between items-end bg-slate-50/80 dark:bg-darkbg/80 sticky top-0 z-10 backdrop-blur-sm border-b border-transparent dark:border-darkborder transition-colors duration-300">
             <div>
-                <h1 class="text-2xl font-black flex items-center gap-2 uppercase tracking-tighter">
-                    <span class="text-3xl">🦡</span> Comeback
+                <h1 class="text-3xl font-black flex items-center gap-2 tracking-tighter text-slate-900 dark:text-white">
+                    <span class="text-3xl filter drop-shadow-md">🦡</span> Comeback
                 </h1>
-                <p id="header-date" class="text-xs font-bold text-sub uppercase tracking-widest mt-1">TODAY</p>
+                <p id="header-date" class="text-xs font-bold text-indigo-500 dark:text-indigo-400 uppercase tracking-widest mt-1 ml-1">TODAY</p>
             </div>
             <div class="flex items-center gap-3">
                 <div class="text-right">
-                    <div class="flex items-center text-orange-600 font-bold justify-end">
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z"></path></svg>
+                    <div class="flex items-center text-orange-500 font-bold justify-end text-sm">
+                        <svg class="w-4 h-4 mr-1 fill-current" viewBox="0 0 20 20"><path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"></path></svg>
                         <span id="streak-display">0</span>
                     </div>
-                    <div id="points-display" class="text-sm font-bold px-2 py-0.5 rounded bg-yellow-400 text-black mt-1 inline-block">0 Pts</div>
+                    <div id="points-display" class="text-xs font-bold px-2 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 mt-1 inline-block shadow-sm">0 Pts</div>
                 </div>
-                <button onclick="toggleTheme()" class="p-2 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-yellow-400">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                <button onclick="toggleTheme()" class="p-2.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-yellow-400 hover:bg-slate-100 transition-colors shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
                 </button>
             </div>
         </div>
 
         <!-- MAIN CONTENT AREA -->
-        <main id="main-content" class="flex-1 p-6 overflow-y-auto pb-24 fade-in">
+        <main id="main-content" class="flex-1 px-6 pt-2 pb-32 fade-in overflow-y-auto">
             <!-- Content injected by JS -->
         </main>
 
-        <!-- BOTTOM NAV -->
-        <div class="fixed bottom-0 left-0 right-0 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-2 pb-safe flex justify-around items-center z-50 max-w-md mx-auto">
-            <button onclick="renderDashboard()" class="flex flex-col items-center p-2 text-gray-400 hover:text-purple-600 w-1/5 nav-btn" id="nav-dashboard">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                <span class="text-[10px] font-bold mt-1">HOME</span>
+        <!-- GLASS BOTTOM NAV -->
+        <div class="fixed bottom-0 left-0 right-0 glass-nav p-2 pb-safe flex justify-around items-center z-50 max-w-md mx-auto shadow-[0_-4px_20px_rgba(0,0,0,0.05)] transition-colors duration-300">
+            <button onclick="renderDashboard()" class="flex flex-col items-center p-2 w-1/5 nav-btn transition-transform active:scale-95" id="nav-dashboard">
+                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                <span class="text-[10px] font-bold tracking-wide">HOME</span>
             </button>
-            <button onclick="renderSkincare()" class="flex flex-col items-center p-2 text-gray-400 hover:text-purple-600 w-1/5 nav-btn" id="nav-skincare">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
-                <span class="text-[10px] font-bold mt-1">SKIN</span>
+            <button onclick="renderSkincare()" class="flex flex-col items-center p-2 w-1/5 nav-btn transition-transform active:scale-95" id="nav-skincare">
+                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                <span class="text-[10px] font-bold tracking-wide">SKIN</span>
             </button>
-            <button onclick="renderHabits()" class="flex flex-col items-center p-2 text-gray-400 hover:text-purple-600 w-1/5 nav-btn" id="nav-habits">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-                <span class="text-[10px] font-bold mt-1">HABITS</span>
+            <button onclick="renderHabits()" class="flex flex-col items-center p-2 w-1/5 nav-btn transition-transform active:scale-95" id="nav-habits">
+                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span class="text-[10px] font-bold tracking-wide">HABITS</span>
             </button>
-            <button onclick="renderBody()" class="flex flex-col items-center p-2 text-gray-400 hover:text-purple-600 w-1/5 nav-btn" id="nav-body">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                <span class="text-[10px] font-bold mt-1">BODY</span>
+            <button onclick="renderBody()" class="flex flex-col items-center p-2 w-1/5 nav-btn transition-transform active:scale-95" id="nav-body">
+                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                <span class="text-[10px] font-bold tracking-wide">BODY</span>
             </button>
-            <button onclick="renderCalendar()" class="flex flex-col items-center p-2 text-gray-400 hover:text-purple-600 w-1/5 nav-btn" id="nav-calendar">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                <span class="text-[10px] font-bold mt-1">HISTORY</span>
+            <button onclick="renderCalendar()" class="flex flex-col items-center p-2 w-1/5 nav-btn transition-transform active:scale-95" id="nav-calendar">
+                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <span class="text-[10px] font-bold tracking-wide">HISTORY</span>
             </button>
         </div>
     </div>
 
     <!-- JAVASCRIPT LOGIC -->
     <script>
+        const APP_VERSION = "2.2.0 (Dark Mode Fixed)";
+
         // --- STATE ---
         let activeDate = new Date().toISOString().split('T')[0];
         let currentView = 'dashboard';
@@ -123,13 +182,10 @@
 
         const calculatePoints = (day) => {
             let points = 0;
-            // Habits
             config.habits.forEach(h => { if(day.habits[h]) points += 10; });
             config.badHabits.forEach(h => { if(day.badHabits[h]) points -= 10; });
-            // Skincare
             config.skincareDay.forEach(i => { if(day.skincare.day[i]) points += 5; });
             config.skincareNight.forEach(i => { if(day.skincare.night[i]) points += 5; });
-            // Weight
             if(day.measurements && day.measurements.weight) points += 20;
             
             day.points = points;
@@ -140,18 +196,20 @@
             const day = getDayData(activeDate);
             const pts = calculatePoints(day);
             
-            // Update Date Display
             const dateObj = new Date(activeDate);
             document.getElementById('header-date').innerText = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
             
-            // Update Points
             const ptsEl = document.getElementById('points-display');
             ptsEl.innerText = `${pts} Pts`;
-            ptsEl.className = `text-sm font-bold px-2 py-0.5 rounded mt-1 inline-block ${pts >= 0 ? 'bg-yellow-400 text-black' : 'bg-red-500 text-white'}`;
+            
+            // Dynamic color logic based on mode
+            if(pts >= 0) {
+                ptsEl.className = "text-xs font-bold px-2 py-1 rounded-full bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-700/50 mt-1 inline-block shadow-sm";
+            } else {
+                ptsEl.className = "text-xs font-bold px-2 py-1 rounded-full bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-700/50 mt-1 inline-block shadow-sm";
+            }
 
-            // Update Streak
-            let streak = 0;
-            let d = new Date();
+            let streak = 0, d = new Date();
             for(let i=0; i<365; i++) {
                 let k = d.toISOString().split('T')[0];
                 if(data[k] && data[k].points > 0) streak++;
@@ -159,19 +217,17 @@
                 d.setDate(d.getDate() - 1);
             }
             document.getElementById('streak-display').innerText = streak;
-
-            // Save changes (re-trigger calc)
             localStorage.setItem('glow_data', JSON.stringify(data));
         };
 
-        // --- NAVIGATION ---
         const setActiveNav = (id) => {
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.classList.remove('text-purple-600');
-                btn.classList.add('text-gray-400');
+                btn.classList.remove('text-indigo-600', 'dark:text-indigo-400');
+                btn.classList.add('text-slate-400', 'dark:text-slate-500');
             });
-            document.getElementById('nav-'+id).classList.add('text-purple-600');
-            document.getElementById('nav-'+id).classList.remove('text-gray-400');
+            const activeBtn = document.getElementById('nav-'+id);
+            activeBtn.classList.add('text-indigo-600', 'dark:text-indigo-400');
+            activeBtn.classList.remove('text-slate-400', 'dark:text-slate-500');
         };
 
         const changeDate = (days) => {
@@ -179,7 +235,6 @@
             d.setDate(d.getDate() + days);
             activeDate = d.toISOString().split('T')[0];
             updateHeader();
-            // Re-render current view
             if(currentView === 'dashboard') renderDashboard();
             else if(currentView === 'habits') renderHabits();
             else if(currentView === 'skincare') renderSkincare();
@@ -195,38 +250,45 @@
             const day = getDayData(activeDate);
             const pts = calculatePoints(day);
             
-            // Weight Stats
             const dates = Object.keys(data).sort();
             let startWeight = null, currentWeight = parseFloat(day.measurements?.weight);
             for(let d of dates) { if(data[d]?.measurements?.weight) { startWeight = parseFloat(data[d].measurements.weight); break; } }
+            const diff = (currentWeight && startWeight) ? (currentWeight - startWeight).toFixed(1) : 0;
             
             let html = `
-                <div class="flex justify-between items-center p-4 rounded-2xl bg-card border shadow-sm mb-6">
-                    <button onclick="changeDate(-1)" class="p-2 text-2xl">←</button>
-                    <span class="font-bold text-lg">${new Date(activeDate).toLocaleDateString()}</span>
-                    <button onclick="changeDate(1)" class="p-2 text-2xl">→</button>
+                <div class="flex justify-between items-center p-3 rounded-2xl card shadow-sm mb-6">
+                    <button onclick="changeDate(-1)" class="p-2 text-2xl text-indigo-500 hover:bg-indigo-50 dark:hover:bg-slate-700/50 rounded-full transition-colors">←</button>
+                    <span class="font-bold text-lg tracking-tight">${new Date(activeDate).toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'})}</span>
+                    <button onclick="changeDate(1)" class="p-2 text-2xl text-indigo-500 hover:bg-indigo-50 dark:hover:bg-slate-700/50 rounded-full transition-colors">→</button>
                 </div>
 
-                <div class="bg-gray-900 rounded-3xl p-6 text-white shadow-xl mb-6 relative overflow-hidden">
+                <div class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-3xl p-6 text-white shadow-xl shadow-indigo-200/50 dark:shadow-none mb-6 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-10 -mt-10 blur-2xl"></div>
                     <div class="flex justify-between items-start mb-4 relative z-10">
-                        <div><p class="text-gray-400 text-xs font-bold uppercase">Daily Score</p><h2 class="text-5xl font-black italic">${pts}</h2></div>
-                        <div class="bg-white/10 p-2 rounded-lg text-2xl">🏆</div>
+                        <div><p class="text-indigo-100 text-xs font-bold uppercase tracking-wider">Daily Score</p><h2 class="text-5xl font-black tracking-tight">${pts}</h2></div>
+                        <div class="bg-white/20 backdrop-blur-md p-2.5 rounded-xl border border-white/20 text-2xl">🏆</div>
                     </div>
-                    <div class="w-full bg-gray-800 rounded-full h-3 mb-2"><div class="h-full transition-all duration-500 ${pts < 0 ? 'bg-red-500' : 'bg-yellow-400'}" style="width: ${Math.min(100, Math.max(0, pts))}%"></div></div>
-                    <p class="text-xs text-gray-400 font-medium">Target: 100 pts</p>
+                    <div class="w-full bg-black/20 rounded-full h-2.5 mb-2 overflow-hidden">
+                        <div class="h-full transition-all duration-700 ease-out bg-white rounded-full" style="width: ${Math.min(100, Math.max(0, pts))}%"></div>
+                    </div>
+                    <p class="text-xs text-indigo-100 font-medium opacity-90">Goal: 100 pts per day</p>
                 </div>
 
-                <div class="p-5 rounded-2xl bg-card border shadow-sm mb-6">
-                    <div class="flex justify-between mb-3">
-                        <h3 class="font-bold flex gap-2">⚖️ Weight Journey</h3>
+                <div class="p-5 rounded-2xl card shadow-sm mb-6">
+                    <div class="flex justify-between mb-3 items-center">
+                        <h3 class="font-bold flex gap-2 items-center text-slate-700 dark:text-slate-200">
+                            <span class="bg-indigo-100 dark:bg-indigo-900/50 p-1 rounded text-indigo-600 dark:text-indigo-300">⚖️</span> 
+                            Weight Journey
+                        </h3>
+                        ${diff != 0 ? `<span class="text-xs font-bold px-2 py-1 rounded-md ${diff < 0 ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400'}">${diff > 0 ? '+' : ''}${diff} kg</span>` : ''}
                     </div>
-                    <div class="flex items-center gap-3 mb-4 p-2 rounded-xl border bg-gray-50 dark:bg-gray-900">
-                        <input type="number" placeholder="Log weight..." value="${day.measurements?.weight || ''}" onchange="updateMeasurement('weight', this.value)" class="flex-1 bg-transparent text-xl font-bold outline-none dark:text-white" />
-                        <span class="text-gray-400 text-sm font-bold pr-2">kg</span>
+                    <div class="flex items-center gap-3 mb-4 p-3 rounded-xl input-box">
+                        <input type="number" placeholder="Log today..." value="${day.measurements?.weight || ''}" onchange="updateMeasurement('weight', this.value)" class="flex-1 bg-transparent text-xl font-bold outline-none" />
+                        <span class="text-sub text-xs font-bold uppercase pr-2">kg</span>
                     </div>
-                    <p class="text-sm text-sub">
-                        ${startWeight ? `Started: ${startWeight}kg` : 'Log weight to start tracking.'} 
-                        ${currentWeight ? `• Now: ${currentWeight}kg` : ''}
+                    <p class="text-sm text-sub leading-relaxed">
+                        ${startWeight ? `Started: <strong class="text-slate-900 dark:text-slate-100">${startWeight}kg</strong>` : 'Log weight to begin.'} 
+                        ${currentWeight ? `• Now: <strong class="text-slate-900 dark:text-slate-100">${currentWeight}kg</strong>` : ''}
                     </p>
                 </div>
             `;
@@ -241,28 +303,30 @@
             let list = tab === 'good' ? config.habits : config.badHabits;
             let itemsHtml = list.map(h => {
                 const isChecked = tab === 'good' ? day.habits[h] : day.badHabits[h];
-                const bg = isChecked ? (tab==='good' ? 'bg-green-500 border-green-500' : 'bg-red-500 border-red-500') : 'border-gray-300';
-                const textStyle = isChecked ? (tab==='good' ? 'line-through text-gray-400' : 'text-red-600 font-bold') : '';
+                // Softer Checkbox Colors
+                const activeClass = tab === 'good' ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-rose-500 border-rose-500 text-white';
+                const inactiveClass = 'border-slate-300 dark:border-slate-600 text-transparent';
+                const textStyle = isChecked ? (tab==='good' ? 'line-through text-sub' : 'text-rose-600 dark:text-rose-400 font-bold') : 'font-medium';
                 
                 return `
-                <div class="flex justify-between p-4 rounded-xl bg-card border mb-3 shadow-sm">
+                <div class="flex justify-between p-4 rounded-xl card mb-3 shadow-sm transition-all active:scale-[0.99]">
                     <div onclick="toggleHabit('${h}', '${tab}')" class="flex gap-3 items-center flex-1 cursor-pointer">
-                        <div class="w-6 h-6 rounded border-2 flex items-center justify-center text-white ${bg}">${isChecked ? '✓' : ''}</div>
+                        <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-colors ${isChecked ? activeClass : inactiveClass}">✓</div>
                         <span class="${textStyle}">${h}</span>
                     </div>
-                    <button onclick="deleteConfig('${tab === 'good' ? 'habit' : 'badHabit'}', '${h}')" class="text-gray-400">🗑</button>
+                    <button onclick="deleteConfig('${tab === 'good' ? 'habit' : 'badHabit'}', '${h}')" class="text-slate-300 hover:text-rose-500 transition-colors p-1">🗑</button>
                 </div>`;
             }).join('');
 
             let html = `
-                <div class="flex p-1 rounded-xl mb-6 bg-gray-200 dark:bg-gray-800">
-                    <button onclick="renderHabits('good')" class="flex-1 py-2 rounded-lg font-bold ${tab==='good' ? 'bg-white shadow text-green-600' : 'text-gray-500'}">Build</button>
-                    <button onclick="renderHabits('bad')" class="flex-1 py-2 rounded-lg font-bold ${tab==='bad' ? 'bg-white shadow text-red-600' : 'text-gray-500'}">Break</button>
+                <div class="flex p-1 rounded-xl mb-6 bg-slate-200/50 dark:bg-slate-800">
+                    <button onclick="renderHabits('good')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${tab==='good' ? 'bg-white dark:bg-slate-700 shadow text-emerald-600 dark:text-emerald-400' : 'text-sub'}">Build</button>
+                    <button onclick="renderHabits('bad')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${tab==='bad' ? 'bg-white dark:bg-slate-700 shadow text-rose-600 dark:text-rose-400' : 'text-sub'}">Break</button>
                 </div>
-                ${itemsHtml}
+                <div class="space-y-1">${itemsHtml}</div>
                 <div class="mt-6 flex gap-2">
-                    <input type="text" id="new-habit-input" placeholder="Add habit..." class="flex-1 p-3 rounded-xl border bg-card outline-none dark:text-white" />
-                    <button onclick="addHabit('${tab}')" class="p-3 rounded-xl text-white ${tab==='good' ? 'bg-green-600' : 'bg-red-600'}">+</button>
+                    <input type="text" id="new-habit-input" placeholder="New habit..." class="flex-1 p-3.5 rounded-xl input-box outline-none focus:border-indigo-500 transition-colors" />
+                    <button onclick="addHabit('${tab}')" class="px-5 rounded-xl text-white font-bold text-lg shadow-md transition-transform active:scale-95 ${tab==='good' ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-rose-500 hover:bg-rose-600'}">+</button>
                 </div>
             `;
             document.getElementById('main-content').innerHTML = html;
@@ -278,24 +342,24 @@
             let itemsHtml = list.map(item => {
                 const isChecked = log[item];
                 return `
-                <div class="flex justify-between p-4 rounded-xl bg-card border mb-3 shadow-sm">
+                <div class="flex justify-between p-4 rounded-xl card mb-3 shadow-sm transition-all active:scale-[0.99]">
                     <div onclick="toggleSkincare('${mode}', '${item}')" class="flex gap-3 items-center flex-1 cursor-pointer">
-                        <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center text-white ${isChecked ? 'bg-blue-500 border-blue-500' : 'border-gray-300'}">${isChecked ? '✓' : ''}</div>
-                        <span class="${isChecked ? 'line-through text-gray-400' : ''}">${item}</span>
+                        <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${isChecked ? 'bg-blue-500 border-blue-500 text-white' : 'border-slate-300 dark:border-slate-600 text-transparent'}">✓</div>
+                        <span class="${isChecked ? 'line-through text-sub' : 'font-medium'}">${item}</span>
                     </div>
-                    <button onclick="deleteConfig('skin${mode === 'day' ? 'Day' : 'Night'}', '${item}')" class="text-gray-400">🗑</button>
+                    <button onclick="deleteConfig('skin${mode === 'day' ? 'Day' : 'Night'}', '${item}')" class="text-slate-300 hover:text-rose-500 transition-colors p-1">🗑</button>
                 </div>`;
             }).join('');
 
             let html = `
-                <div class="flex p-1 rounded-xl mb-6 bg-gray-200 dark:bg-gray-800">
-                    <button onclick="renderSkincare('day')" class="flex-1 py-2 rounded-lg font-bold ${mode==='day' ? 'bg-white shadow text-blue-600' : 'text-gray-500'}">AM</button>
-                    <button onclick="renderSkincare('night')" class="flex-1 py-2 rounded-lg font-bold ${mode==='night' ? 'bg-white shadow text-indigo-600' : 'text-gray-500'}">PM</button>
+                <div class="flex p-1 rounded-xl mb-6 bg-slate-200/50 dark:bg-slate-800">
+                    <button onclick="renderSkincare('day')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${mode==='day' ? 'bg-white dark:bg-slate-700 shadow text-blue-600 dark:text-blue-400' : 'text-sub'}">☀️ AM Routine</button>
+                    <button onclick="renderSkincare('night')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${mode==='night' ? 'bg-white dark:bg-slate-700 shadow text-indigo-600 dark:text-indigo-400' : 'text-sub'}">🌙 PM Routine</button>
                 </div>
-                ${itemsHtml}
+                <div class="space-y-1">${itemsHtml}</div>
                 <div class="mt-6 flex gap-2">
-                    <input type="text" id="new-skin-input" placeholder="Add step..." class="flex-1 p-3 rounded-xl border bg-card outline-none dark:text-white" />
-                    <button onclick="addSkincare('${mode}')" class="bg-blue-600 text-white p-3 rounded-xl">+</button>
+                    <input type="text" id="new-skin-input" placeholder="Add product..." class="flex-1 p-3.5 rounded-xl input-box outline-none focus:border-blue-500 transition-colors" />
+                    <button onclick="addSkincare('${mode}')" class="px-5 bg-blue-600 text-white rounded-xl font-bold text-lg shadow-md hover:bg-blue-700 transition-transform active:scale-95">+</button>
                 </div>
             `;
             document.getElementById('main-content').innerHTML = html;
@@ -308,16 +372,16 @@
             const measurements = day.measurements || {};
             const fields = ['Weight', 'Height', 'Waist', 'Hips', 'Chest', 'Biceps', 'Thighs', 'Calves', 'Stomach'];
             
-            let html = `<h2 class="text-xl font-black mb-4 uppercase">Body Stats</h2><div class="grid grid-cols-2 gap-3">`;
+            let html = `<h2 class="text-xl font-black mb-4 uppercase tracking-tight pl-1">Measurements</h2><div class="grid grid-cols-2 gap-3">`;
             
             fields.forEach(f => {
                 const key = f.toLowerCase();
                 html += `
-                <div class="p-4 rounded-xl bg-card border shadow-sm">
-                    <label class="text-xs font-bold text-sub uppercase tracking-wider mb-1 block">${f}</label>
+                <div class="p-3.5 rounded-xl card shadow-sm">
+                    <label class="text-[10px] font-bold text-indigo-500 dark:text-indigo-400 uppercase tracking-wider mb-1 block">${f}</label>
                     <div class="flex items-end gap-2">
-                        <input type="number" value="${measurements[key] || ''}" onchange="updateMeasurement('${key}', this.value)" class="text-xl font-bold w-full outline-none border-b bg-transparent dark:text-white" placeholder="0.0" />
-                        <span class="text-xs text-sub mb-1">${f==='Height'?'cm':(f==='Weight'?'kg':'in')}</span>
+                        <input type="number" value="${measurements[key] || ''}" onchange="updateMeasurement('${key}', this.value)" class="text-xl font-bold w-full outline-none border-b border-slate-100 dark:border-slate-700 focus:border-indigo-500 bg-transparent transition-colors" placeholder="-" />
+                        <span class="text-[10px] text-sub mb-1">${f==='Height'?'cm':(f==='Weight'?'kg':'in')}</span>
                     </div>
                 </div>`;
             });
@@ -329,7 +393,6 @@
             currentView = 'calendar';
             setActiveNav('calendar');
             
-            // Simple Month View
             const d = new Date(activeDate);
             const month = d.getMonth();
             const year = d.getFullYear();
@@ -338,14 +401,13 @@
             let gridHtml = '';
             for(let i=1; i<=daysInMonth; i++) {
                 const dateKey = new Date(year, month, i).toISOString().split('T')[0];
-                const dayPts = data[dateKey]?.points || 0;
                 const hasData = data[dateKey]?.points > 0;
                 const isActive = dateKey === activeDate;
                 
                 gridHtml += `
-                <button onclick="activeDate='${dateKey}'; updateHeader(); renderCalendar();" class="aspect-square rounded-lg flex flex-col items-center justify-center relative border ${isActive ? 'bg-purple-600 text-white shadow-md border-purple-600' : 'bg-card border-gray-100 dark:border-gray-700'}">
+                <button onclick="activeDate='${dateKey}'; updateHeader(); renderCalendar();" class="aspect-square rounded-lg flex flex-col items-center justify-center relative border transition-all ${isActive ? 'bg-indigo-600 text-white shadow-md border-indigo-600' : 'card hover:bg-slate-50 dark:hover:bg-slate-700/50'}">
                     <span class="text-sm font-medium">${i}</span>
-                    ${hasData ? `<div class="w-1.5 h-1.5 rounded-full mt-1 ${isActive ? 'bg-white' : 'bg-green-500'}"></div>` : ''}
+                    ${hasData ? `<div class="w-1.5 h-1.5 rounded-full mt-1 ${isActive ? 'bg-white' : 'bg-emerald-500'}"></div>` : ''}
                 </button>`;
             }
 
@@ -358,15 +420,22 @@
                 </div>
                 <div class="grid grid-cols-7 gap-2 mb-8">${gridHtml}</div>
                 
-                <div class="p-4 rounded-xl bg-card border mb-4">
-                    <h3 class="font-bold mb-3 text-sm uppercase text-sub">Data Management</h3>
+                <div class="p-5 rounded-2xl card mb-4">
+                    <h3 class="font-bold mb-3 text-xs uppercase text-sub tracking-wider">Data Management</h3>
                     <div class="flex gap-2">
-                        <button onclick="downloadBackup()" class="flex-1 bg-blue-100 text-blue-700 py-3 rounded-xl font-bold flex items-center justify-center gap-2">💾 Backup</button>
-                        <button onclick="document.getElementById('file-input').click()" class="flex-1 bg-green-100 text-green-700 py-3 rounded-xl font-bold flex items-center justify-center gap-2">📂 Restore</button>
+                        <button onclick="downloadBackup()" class="flex-1 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 py-3 rounded-xl font-bold text-sm border border-indigo-100 dark:border-indigo-800 flex items-center justify-center gap-2 transition-transform active:scale-95">
+                            <span>💾</span> Backup
+                        </button>
+                        <button onclick="document.getElementById('file-input').click()" class="flex-1 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-300 py-3 rounded-xl font-bold text-sm border border-emerald-100 dark:border-emerald-800 flex items-center justify-center gap-2 transition-transform active:scale-95">
+                            <span>📂</span> Restore
+                        </button>
                         <input type="file" id="file-input" class="hidden" accept=".json" onchange="restoreBackup(this)" />
                     </div>
                 </div>
-                <button onclick="window.print()" class="w-full bg-gray-900 text-white py-4 rounded-xl font-bold">📄 Export PDF</button>
+                
+                <div class="text-center mt-8 mb-4">
+                    <p class="text-[10px] text-sub font-mono opacity-50">App Version: ${APP_VERSION}</p>
+                </div>
             `;
             document.getElementById('main-content').innerHTML = html;
         };
