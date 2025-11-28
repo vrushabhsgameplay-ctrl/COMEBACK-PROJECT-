@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Comeback</title>
+    <title>Project Comeback</title>
     
     <!-- ICON -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231e293b%22 rx=%2220%22/><text x=%2250%22 y=%2250%22 font-size=%2260%22 text-anchor=%22middle%22 dy=%22.35em%22>🦡</text></svg>">
@@ -19,9 +19,19 @@
             theme: {
                 extend: {
                     colors: {
-                        darkbg: '#0f172a', // Slate 950
-                        darkcard: '#1e293b', // Slate 800
-                        darkborder: '#334155', // Slate 700
+                        darkbg: '#0f172a',
+                        darkcard: '#1e293b',
+                        darkborder: '#334155',
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shimmer': 'shimmer 2s linear infinite',
+                    },
+                    keyframes: {
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' }
+                        }
                     }
                 }
             }
@@ -29,101 +39,141 @@
     </script>
 
     <style>
-        /* Base Settings */
         body { 
             -webkit-tap-highlight-color: transparent; 
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
         
-        /* Custom Animations */
-        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-        
-        /* Glassmorphism & Utilities */
+        .glass-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .dark .glass-header {
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
         .glass-nav {
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
         }
         .dark .glass-nav {
-            background: rgba(15, 23, 42, 0.9); /* Darker glass for dark mode */
+            background: rgba(15, 23, 42, 0.95);
             border-top: 1px solid #334155;
         }
         .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
         .hidden { display: none !important; }
-        
-        /* Custom Scrollbar Hide */
         ::-webkit-scrollbar { display: none; }
         
-        /* Dark Mode Overrides */
         .dark body { background-color: #0f172a; color: #f1f5f9; }
         
         /* Card Styles */
-        .card {
-            background-color: white;
-            border: 1px solid #e2e8f0;
-            transition: all 0.2s ease;
-        }
-        .dark .card {
-            background-color: #1e293b; /* Softer Dark Gray */
-            border-color: #334155;
-            color: #f1f5f9;
-        }
+        .card { background-color: white; border: 1px solid #e2e8f0; transition: all 0.2s ease; }
+        .dark .card { background-color: #1e293b; border-color: #334155; color: #f1f5f9; }
         
-        /* Input Styles */
-        .input-box {
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            color: #0f172a;
-        }
-        .dark .input-box {
-            background-color: #0f172a; /* Darker than card */
-            border-color: #334155;
-            color: #f1f5f9;
-        }
+        .input-box { background-color: #f8fafc; border: 1px solid #e2e8f0; color: #0f172a; }
+        .dark .input-box { background-color: #0f172a; border-color: #334155; color: #f1f5f9; }
         .dark .input-box::placeholder { color: #64748b; }
 
-        /* Secondary Text */
         .text-sub { color: #64748b; }
         .dark .text-sub { color: #94a3b8; }
+
+        /* Modal Overlay */
+        #modal-overlay {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Blue Flame Animation */
+        .blue-flame-bg {
+            background: linear-gradient(90deg, #2563eb, #06b6d4, #2563eb);
+            background-size: 200% 100%;
+            animation: shimmer 3s infinite linear;
+        }
+
+        /* Silhouette Filter for Emoji */
+        .badger-silhouette {
+            filter: grayscale(100%) brightness(0); /* Black Silhouette */
+        }
+        .dark .badger-silhouette {
+            filter: grayscale(100%) brightness(0) invert(1); /* White Silhouette */
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 transition-colors duration-300">
 
-    <!-- APP CONTAINER -->
     <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col relative shadow-2xl bg-slate-50 dark:bg-darkbg">
         
-        <!-- HEADER -->
-        <div class="px-6 pt-8 pb-4 flex justify-between items-end bg-slate-50/80 dark:bg-darkbg/80 sticky top-0 z-10 backdrop-blur-sm border-b border-transparent dark:border-darkborder transition-colors duration-300">
-            <div>
-                <h1 class="text-3xl font-black flex items-center gap-2 tracking-tighter text-slate-900 dark:text-white">
-                    <span class="text-3xl filter drop-shadow-md">🦡</span> Comeback
-                </h1>
-                <p id="header-date" class="text-xs font-bold text-indigo-500 dark:text-indigo-400 uppercase tracking-widest mt-1 ml-1">TODAY</p>
-            </div>
-            <div class="flex items-center gap-3">
-                <div class="text-right">
-                    <div class="flex items-center text-orange-500 font-bold justify-end text-sm">
-                        <svg class="w-4 h-4 mr-1 fill-current" viewBox="0 0 20 20"><path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"></path></svg>
-                        <span id="streak-display">0</span>
+        <!-- STICKY HEADER -->
+        <div class="glass-header sticky top-0 z-20 transition-colors duration-300">
+            <!-- Top Row: Logo & Settings -->
+            <div class="px-6 pt-4 pb-2 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl badger-silhouette">🦡</span>
+                    <div>
+                        <h1 class="text-xl font-black italic tracking-tighter text-slate-900 dark:text-white uppercase leading-none">
+                            PROJECT <span class="text-indigo-600 dark:text-indigo-400">COMEBACK</span>
+                        </h1>
+                        <p class="text-[9px] font-bold text-slate-400 dark:text-slate-500 tracking-[0.1em] mt-0.5">
+                            LOSE WEIGHT • GAIN MUSCLE • DISCIPLINE
+                        </p>
                     </div>
-                    <div id="points-display" class="text-xs font-bold px-2 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 mt-1 inline-block shadow-sm">0 Pts</div>
                 </div>
-                <button onclick="toggleTheme()" class="p-2.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-yellow-400 hover:bg-slate-100 transition-colors shadow-sm">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleTheme()" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-yellow-400 hover:bg-slate-200 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bottom Row: Date Navigation & Streak (Visible on most pages) -->
+            <div id="date-nav-bar" class="px-6 pb-3 flex justify-between items-center">
+                <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5">
+                    <button onclick="changeDate(-1)" class="p-1.5 text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-white transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <span id="header-date" class="mx-2 text-xs font-bold text-slate-700 dark:text-slate-200 uppercase w-24 text-center">TODAY</span>
+                    <button onclick="changeDate(1)" class="p-1.5 text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-white transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+
+                <div class="flex items-center text-orange-500 font-bold justify-end text-xs bg-orange-50 dark:bg-orange-900/20 px-2.5 py-1 rounded-md border border-orange-100 dark:border-orange-800/50">
+                    <svg class="w-3.5 h-3.5 mr-1 fill-current animate-pulse-fast" viewBox="0 0 20 20"><path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"></path></svg>
+                    <span id="streak-display">0</span>
+                </div>
             </div>
         </div>
 
         <!-- MAIN CONTENT AREA -->
-        <main id="main-content" class="flex-1 px-6 pt-2 pb-32 fade-in overflow-y-auto">
+        <main id="main-content" class="flex-1 px-6 pt-4 pb-32 fade-in overflow-y-auto">
             <!-- Content injected by JS -->
         </main>
 
-        <!-- GLASS BOTTOM NAV -->
-        <div class="fixed bottom-0 left-0 right-0 glass-nav p-2 pb-safe flex justify-around items-center z-50 max-w-md mx-auto shadow-[0_-4px_20px_rgba(0,0,0,0.05)] transition-colors duration-300">
+        <!-- DELETE CONFIRMATION MODAL -->
+        <div id="modal-overlay" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-xs w-full p-6 transform transition-all scale-100 border border-slate-100 dark:border-slate-700">
+                <div class="flex items-center gap-3 text-red-500 mb-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Delete Item?</h3>
+                </div>
+                <p class="text-slate-600 dark:text-slate-400 text-sm mb-6">Are you sure you want to remove <span id="modal-item-name" class="font-bold text-slate-800 dark:text-white">this item</span>? This cannot be undone.</p>
+                <div class="flex gap-3">
+                    <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 transition-colors">Cancel</button>
+                    <button onclick="confirmDelete()" class="flex-1 py-2.5 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/30 transition-colors">Delete</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAV -->
+        <div class="fixed bottom-0 left-0 right-0 border-t border-slate-200/50 dark:border-slate-800/50 glass-nav p-2 pb-safe flex justify-around items-center z-50 max-w-md mx-auto shadow-[0_-4px_20px_rgba(0,0,0,0.05)] transition-colors duration-300">
             <button onclick="renderDashboard()" class="flex flex-col items-center p-2 w-1/5 nav-btn transition-transform active:scale-95" id="nav-dashboard">
-                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2z"></path></svg>
                 <span class="text-[10px] font-bold tracking-wide">HOME</span>
             </button>
             <button onclick="renderSkincare()" class="flex flex-col items-center p-2 w-1/5 nav-btn transition-transform active:scale-95" id="nav-skincare">
@@ -147,12 +197,13 @@
 
     <!-- JAVASCRIPT LOGIC -->
     <script>
-        const APP_VERSION = "2.2.0 (Dark Mode Fixed)";
+        const APP_VERSION = "2.8.0 (Global Date Nav & Silhouette)";
 
         // --- STATE ---
         let activeDate = new Date().toISOString().split('T')[0];
         let currentView = 'dashboard';
         let isDarkMode = localStorage.getItem('glow_theme') === 'dark';
+        let itemToDelete = null;
         
         let config = JSON.parse(localStorage.getItem('glow_config')) || {
             habits: ['Drink 2L Water', 'Read 10 Pages', 'Workout'],
@@ -174,48 +225,52 @@
             if (!data[date]) {
                 data[date] = {
                     habits: {}, badHabits: {}, skincare: { day: {}, night: {} },
-                    measurements: {}, points: 0
+                    measurements: {}
                 };
             }
             return data[date];
         };
 
-        const calculatePoints = (day) => {
-            let points = 0;
-            config.habits.forEach(h => { if(day.habits[h]) points += 10; });
-            config.badHabits.forEach(h => { if(day.badHabits[h]) points -= 10; });
-            config.skincareDay.forEach(i => { if(day.skincare.day[i]) points += 5; });
-            config.skincareNight.forEach(i => { if(day.skincare.night[i]) points += 5; });
-            if(day.measurements && day.measurements.weight) points += 20;
-            
-            day.points = points;
-            return points;
+        // --- STREAK CALCULATOR ---
+        const getSpecificHabitStreak = (habitName, type) => {
+            let count = 0;
+            let d = new Date(activeDate);
+            for(let i=0; i<365; i++) {
+                let k = d.toISOString().split('T')[0];
+                const day = data[k];
+                let done = false;
+                if (day) {
+                    if (type === 'good') done = day.habits && day.habits[habitName];
+                    else if (type === 'bad') done = day.badHabits && day.badHabits[habitName];
+                }
+                if (done) count++; else break;
+                d.setDate(d.getDate() - 1);
+            }
+            return count;
         };
 
-        const updateHeader = () => {
-            const day = getDayData(activeDate);
-            const pts = calculatePoints(day);
-            
-            const dateObj = new Date(activeDate);
-            document.getElementById('header-date').innerText = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-            
-            const ptsEl = document.getElementById('points-display');
-            ptsEl.innerText = `${pts} Pts`;
-            
-            // Dynamic color logic based on mode
-            if(pts >= 0) {
-                ptsEl.className = "text-xs font-bold px-2 py-1 rounded-full bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-700/50 mt-1 inline-block shadow-sm";
-            } else {
-                ptsEl.className = "text-xs font-bold px-2 py-1 rounded-full bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-700/50 mt-1 inline-block shadow-sm";
-            }
-
+        const getGlobalStreak = () => {
             let streak = 0, d = new Date();
             for(let i=0; i<365; i++) {
                 let k = d.toISOString().split('T')[0];
-                if(data[k] && data[k].points > 0) streak++;
-                else if(i > 0 && (!data[k] || data[k].points === 0)) break;
+                const day = data[k];
+                let activity = false;
+                if(day) {
+                    if(Object.values(day.habits || {}).some(v=>v)) activity = true;
+                    if(Object.values(day.skincare?.day || {}).some(v=>v)) activity = true;
+                    if(Object.values(day.skincare?.night || {}).some(v=>v)) activity = true;
+                }
+                if(activity) streak++; else if(i > 0) break;
                 d.setDate(d.getDate() - 1);
             }
+            return streak;
+        };
+
+        const updateHeader = () => {
+            const dateObj = new Date(activeDate);
+            document.getElementById('header-date').innerText = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+            
+            const streak = getGlobalStreak();
             document.getElementById('streak-display').innerText = streak;
             localStorage.setItem('glow_data', JSON.stringify(data));
         };
@@ -247,49 +302,62 @@
         const renderDashboard = () => {
             currentView = 'dashboard';
             setActiveNav('dashboard');
+            document.getElementById('date-nav-bar').classList.remove('hidden'); // Show date nav
+            
             const day = getDayData(activeDate);
-            const pts = calculatePoints(day);
+            const streak = getGlobalStreak();
             
             const dates = Object.keys(data).sort();
             let startWeight = null, currentWeight = parseFloat(day.measurements?.weight);
             for(let d of dates) { if(data[d]?.measurements?.weight) { startWeight = parseFloat(data[d].measurements.weight); break; } }
             const diff = (currentWeight && startWeight) ? (currentWeight - startWeight).toFixed(1) : 0;
             
+            let graphHtml = '';
+            for(let i=6; i>=0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const k = d.toISOString().split('T')[0];
+                const dayData = data[k];
+                let active = false;
+                if(dayData && (Object.values(dayData.habits||{}).some(v=>v) || Object.values(dayData.skincare?.day||{}).some(v=>v))) active = true;
+                
+                graphHtml += `
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="w-8 h-12 rounded-lg ${active ? 'bg-white' : 'bg-white/20'} transition-all"></div>
+                        <span class="text-[10px] text-indigo-100">${d.getDate()}</span>
+                    </div>
+                `;
+            }
+            
             let html = `
-                <div class="flex justify-between items-center p-3 rounded-2xl card shadow-sm mb-6">
-                    <button onclick="changeDate(-1)" class="p-2 text-2xl text-indigo-500 hover:bg-indigo-50 dark:hover:bg-slate-700/50 rounded-full transition-colors">←</button>
-                    <span class="font-bold text-lg tracking-tight">${new Date(activeDate).toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'})}</span>
-                    <button onclick="changeDate(1)" class="p-2 text-2xl text-indigo-500 hover:bg-indigo-50 dark:hover:bg-slate-700/50 rounded-full transition-colors">→</button>
-                </div>
-
-                <div class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-3xl p-6 text-white shadow-xl shadow-indigo-200/50 dark:shadow-none mb-6 relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-10 -mt-10 blur-2xl"></div>
-                    <div class="flex justify-between items-start mb-4 relative z-10">
-                        <div><p class="text-indigo-100 text-xs font-bold uppercase tracking-wider">Daily Score</p><h2 class="text-5xl font-black tracking-tight">${pts}</h2></div>
-                        <div class="bg-white/20 backdrop-blur-md p-2.5 rounded-xl border border-white/20 text-2xl">🏆</div>
+                <div class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-3xl p-6 text-white shadow-xl shadow-indigo-200/50 dark:shadow-none mb-6 relative overflow-hidden mt-2">
+                    <div class="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -mr-10 -mt-10 blur-3xl"></div>
+                    
+                    <div class="relative z-10 flex flex-col items-center py-4">
+                        <div class="text-6xl mb-2 animate-pulse-slow">🔥</div>
+                        <h2 class="text-5xl font-black tracking-tight flex items-center gap-2">
+                            ${streak} <span class="text-2xl opacity-50 font-medium">Days</span>
+                        </h2>
+                        <p class="text-indigo-200 text-sm font-bold uppercase tracking-wider mt-2">Active Streak</p>
                     </div>
-                    <div class="w-full bg-black/20 rounded-full h-2.5 mb-2 overflow-hidden">
-                        <div class="h-full transition-all duration-700 ease-out bg-white rounded-full" style="width: ${Math.min(100, Math.max(0, pts))}%"></div>
+                    
+                    <div class="flex justify-between items-end mt-6 pt-4 border-t border-white/10">
+                        ${graphHtml}
                     </div>
-                    <p class="text-xs text-indigo-100 font-medium opacity-90">Goal: 100 pts per day</p>
                 </div>
 
                 <div class="p-5 rounded-2xl card shadow-sm mb-6">
                     <div class="flex justify-between mb-3 items-center">
                         <h3 class="font-bold flex gap-2 items-center text-slate-700 dark:text-slate-200">
                             <span class="bg-indigo-100 dark:bg-indigo-900/50 p-1 rounded text-indigo-600 dark:text-indigo-300">⚖️</span> 
-                            Weight Journey
+                            Weight Log
                         </h3>
                         ${diff != 0 ? `<span class="text-xs font-bold px-2 py-1 rounded-md ${diff < 0 ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400'}">${diff > 0 ? '+' : ''}${diff} kg</span>` : ''}
                     </div>
-                    <div class="flex items-center gap-3 mb-4 p-3 rounded-xl input-box">
+                    <div class="flex items-center gap-3 mb-2 p-3 rounded-xl input-box">
                         <input type="number" placeholder="Log today..." value="${day.measurements?.weight || ''}" onchange="updateMeasurement('weight', this.value)" class="flex-1 bg-transparent text-xl font-bold outline-none" />
                         <span class="text-sub text-xs font-bold uppercase pr-2">kg</span>
                     </div>
-                    <p class="text-sm text-sub leading-relaxed">
-                        ${startWeight ? `Started: <strong class="text-slate-900 dark:text-slate-100">${startWeight}kg</strong>` : 'Log weight to begin.'} 
-                        ${currentWeight ? `• Now: <strong class="text-slate-900 dark:text-slate-100">${currentWeight}kg</strong>` : ''}
-                    </p>
                 </div>
             `;
             document.getElementById('main-content').innerHTML = html;
@@ -298,35 +366,72 @@
         const renderHabits = (tab = 'good') => {
             currentView = 'habits';
             setActiveNav('habits');
+            document.getElementById('date-nav-bar').classList.remove('hidden');
             const day = getDayData(activeDate);
             
             let list = tab === 'good' ? config.habits : config.badHabits;
             let itemsHtml = list.map(h => {
                 const isChecked = tab === 'good' ? day.habits[h] : day.badHabits[h];
-                // Softer Checkbox Colors
-                const activeClass = tab === 'good' ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-rose-500 border-rose-500 text-white';
-                const inactiveClass = 'border-slate-300 dark:border-slate-600 text-transparent';
-                const textStyle = isChecked ? (tab==='good' ? 'line-through text-sub' : 'text-rose-600 dark:text-rose-400 font-bold') : 'font-medium';
+                const habitStreak = getSpecificHabitStreak(h, tab);
+                
+                let containerClass = "flex justify-between p-4 rounded-xl mb-3 shadow-sm transition-all duration-300 transform active:scale-[0.99] border ";
+                let iconHtml = "";
+                let textStyle = "";
+                let streakBadge = "";
+
+                if (isChecked) {
+                    if (tab === 'good') {
+                        if (habitStreak >= 7) {
+                            containerClass += "blue-flame-bg border-transparent text-white shadow-lg shadow-blue-500/30";
+                            iconHtml = `<div class="w-6 h-6 flex items-center justify-center text-lg animate-bounce">💠</div>`;
+                            textStyle = "font-bold text-white drop-shadow-md";
+                            streakBadge = `<span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full ml-2">🔥 ${habitStreak}</span>`;
+                        } else if (habitStreak >= 3) {
+                            containerClass += "bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 border-transparent text-white shadow-md shadow-orange-500/30";
+                            iconHtml = `<div class="w-6 h-6 flex items-center justify-center text-lg animate-pulse">🔥</div>`;
+                            textStyle = "font-bold text-white drop-shadow-sm";
+                            streakBadge = `<span class="text-[10px] font-bold bg-black/20 px-2 py-0.5 rounded-full ml-2">🔥 ${habitStreak}</span>`;
+                        } else {
+                            containerClass += "bg-gradient-to-r from-orange-400 to-yellow-400 border-transparent text-white";
+                            iconHtml = `<div class="w-6 h-6 flex items-center justify-center text-lg">🔥</div>`;
+                            textStyle = "font-bold text-white";
+                            streakBadge = `<span class="text-[10px] font-bold bg-black/10 px-2 py-0.5 rounded-full ml-2">${habitStreak}</span>`;
+                        }
+                    } else {
+                        containerClass += "bg-gradient-to-r from-gray-900 to-red-900 border-transparent text-white";
+                        iconHtml = `<div class="w-6 h-6 flex items-center justify-center text-lg animate-pulse">💀</div>`;
+                        textStyle = "font-bold text-red-200 line-through decoration-red-500/50";
+                    }
+                } else {
+                    containerClass += "card";
+                    iconHtml = `<div class="w-6 h-6 rounded-lg border-2 border-slate-300 dark:border-slate-600"></div>`;
+                    textStyle = "font-medium text-slate-700 dark:text-slate-200";
+                }
                 
                 return `
-                <div class="flex justify-between p-4 rounded-xl card mb-3 shadow-sm transition-all active:scale-[0.99]">
+                <div class="${containerClass}">
                     <div onclick="toggleHabit('${h}', '${tab}')" class="flex gap-3 items-center flex-1 cursor-pointer">
-                        <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-colors ${isChecked ? activeClass : inactiveClass}">✓</div>
-                        <span class="${textStyle}">${h}</span>
+                        ${iconHtml}
+                        <div class="flex flex-col">
+                            <div class="flex items-center">
+                                <span class="${textStyle}">${h}</span>
+                                ${isChecked ? streakBadge : ''}
+                            </div>
+                        </div>
                     </div>
-                    <button onclick="deleteConfig('${tab === 'good' ? 'habit' : 'badHabit'}', '${h}')" class="text-slate-300 hover:text-rose-500 transition-colors p-1">🗑</button>
+                    <button onclick="requestDelete('${tab === 'good' ? 'habit' : 'badHabit'}', '${h}')" class="${isChecked ? 'text-white/70 hover:text-white' : 'text-slate-300 hover:text-red-500'} transition-colors p-1 px-3">🗑</button>
                 </div>`;
             }).join('');
 
             let html = `
-                <div class="flex p-1 rounded-xl mb-6 bg-slate-200/50 dark:bg-slate-800">
-                    <button onclick="renderHabits('good')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${tab==='good' ? 'bg-white dark:bg-slate-700 shadow text-emerald-600 dark:text-emerald-400' : 'text-sub'}">Build</button>
-                    <button onclick="renderHabits('bad')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${tab==='bad' ? 'bg-white dark:bg-slate-700 shadow text-rose-600 dark:text-rose-400' : 'text-sub'}">Break</button>
+                <div class="flex p-1 rounded-xl mb-6 bg-slate-200/50 dark:bg-slate-800 mt-2">
+                    <button onclick="renderHabits('good')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${tab==='good' ? 'bg-white dark:bg-slate-700 shadow text-orange-600 dark:text-orange-400' : 'text-sub'}">Build 🔥</button>
+                    <button onclick="renderHabits('bad')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${tab==='bad' ? 'bg-white dark:bg-slate-700 shadow text-red-600 dark:text-red-400' : 'text-sub'}">Break 💀</button>
                 </div>
                 <div class="space-y-1">${itemsHtml}</div>
                 <div class="mt-6 flex gap-2">
-                    <input type="text" id="new-habit-input" placeholder="New habit..." class="flex-1 p-3.5 rounded-xl input-box outline-none focus:border-indigo-500 transition-colors" />
-                    <button onclick="addHabit('${tab}')" class="px-5 rounded-xl text-white font-bold text-lg shadow-md transition-transform active:scale-95 ${tab==='good' ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-rose-500 hover:bg-rose-600'}">+</button>
+                    <input type="text" id="new-habit-input" placeholder="New habit..." class="flex-1 p-3.5 rounded-xl input-box outline-none focus:border-orange-500 transition-colors" />
+                    <button onclick="addHabit('${tab}')" class="px-5 rounded-xl text-white font-bold text-lg shadow-md transition-transform active:scale-95 ${tab==='good' ? 'bg-orange-500 hover:bg-orange-600' : 'bg-red-600 hover:bg-red-700'}">+</button>
                 </div>
             `;
             document.getElementById('main-content').innerHTML = html;
@@ -335,26 +440,32 @@
         const renderSkincare = (mode = 'day') => {
             currentView = 'skincare';
             setActiveNav('skincare');
+            document.getElementById('date-nav-bar').classList.remove('hidden');
             const day = getDayData(activeDate);
+            
             let list = mode === 'day' ? config.skincareDay : config.skincareNight;
             let log = mode === 'day' ? day.skincare.day : day.skincare.night;
 
             let itemsHtml = list.map(item => {
                 const isChecked = log[item];
                 return `
-                <div class="flex justify-between p-4 rounded-xl card mb-3 shadow-sm transition-all active:scale-[0.99]">
+                <div class="flex justify-between items-center p-3 rounded-xl card mb-3 shadow-sm transition-all active:scale-[0.99]">
                     <div onclick="toggleSkincare('${mode}', '${item}')" class="flex gap-3 items-center flex-1 cursor-pointer">
                         <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${isChecked ? 'bg-blue-500 border-blue-500 text-white' : 'border-slate-300 dark:border-slate-600 text-transparent'}">✓</div>
                         <span class="${isChecked ? 'line-through text-sub' : 'font-medium'}">${item}</span>
                     </div>
-                    <button onclick="deleteConfig('skin${mode === 'day' ? 'Day' : 'Night'}', '${item}')" class="text-slate-300 hover:text-rose-500 transition-colors p-1">🗑</button>
+                    <div class="flex items-center gap-1">
+                        <button onclick="moveConfigItem('skin${mode === 'day' ? 'Day' : 'Night'}', '${item}', -1)" class="p-2 text-slate-300 hover:text-indigo-500">↑</button>
+                        <button onclick="moveConfigItem('skin${mode === 'day' ? 'Day' : 'Night'}', '${item}', 1)" class="p-2 text-slate-300 hover:text-indigo-500">↓</button>
+                        <button onclick="requestDelete('skin${mode === 'day' ? 'Day' : 'Night'}', '${item}')" class="p-2 text-slate-300 hover:text-rose-500">🗑</button>
+                    </div>
                 </div>`;
             }).join('');
 
             let html = `
-                <div class="flex p-1 rounded-xl mb-6 bg-slate-200/50 dark:bg-slate-800">
-                    <button onclick="renderSkincare('day')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${mode==='day' ? 'bg-white dark:bg-slate-700 shadow text-blue-600 dark:text-blue-400' : 'text-sub'}">☀️ AM Routine</button>
-                    <button onclick="renderSkincare('night')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${mode==='night' ? 'bg-white dark:bg-slate-700 shadow text-indigo-600 dark:text-indigo-400' : 'text-sub'}">🌙 PM Routine</button>
+                <div class="flex p-1 rounded-xl mb-6 bg-slate-200/50 dark:bg-slate-800 mt-2">
+                    <button onclick="renderSkincare('day')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${mode==='day' ? 'bg-white dark:bg-slate-700 shadow text-blue-600 dark:text-blue-400' : 'text-sub'}">☀️ AM</button>
+                    <button onclick="renderSkincare('night')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${mode==='night' ? 'bg-white dark:bg-slate-700 shadow text-indigo-600 dark:text-indigo-400' : 'text-sub'}">🌙 PM</button>
                 </div>
                 <div class="space-y-1">${itemsHtml}</div>
                 <div class="mt-6 flex gap-2">
@@ -368,12 +479,12 @@
         const renderBody = () => {
             currentView = 'body';
             setActiveNav('body');
+            document.getElementById('date-nav-bar').classList.remove('hidden');
             const day = getDayData(activeDate);
             const measurements = day.measurements || {};
             const fields = ['Weight', 'Height', 'Waist', 'Hips', 'Chest', 'Biceps', 'Thighs', 'Calves', 'Stomach'];
             
-            let html = `<h2 class="text-xl font-black mb-4 uppercase tracking-tight pl-1">Measurements</h2><div class="grid grid-cols-2 gap-3">`;
-            
+            let html = `<h2 class="text-xl font-black mb-4 uppercase tracking-tight pl-1 text-slate-800 dark:text-white mt-2">Measurements</h2><div class="grid grid-cols-2 gap-3">`;
             fields.forEach(f => {
                 const key = f.toLowerCase();
                 html += `
@@ -392,6 +503,7 @@
         const renderCalendar = () => {
             currentView = 'calendar';
             setActiveNav('calendar');
+            document.getElementById('date-nav-bar').classList.add('hidden'); // Hide date nav on calendar
             
             const d = new Date(activeDate);
             const month = d.getMonth();
@@ -401,41 +513,31 @@
             let gridHtml = '';
             for(let i=1; i<=daysInMonth; i++) {
                 const dateKey = new Date(year, month, i).toISOString().split('T')[0];
-                const hasData = data[dateKey]?.points > 0;
+                const hasData = data[dateKey]?.habits && Object.values(data[dateKey].habits).some(v=>v);
                 const isActive = dateKey === activeDate;
                 
                 gridHtml += `
                 <button onclick="activeDate='${dateKey}'; updateHeader(); renderCalendar();" class="aspect-square rounded-lg flex flex-col items-center justify-center relative border transition-all ${isActive ? 'bg-indigo-600 text-white shadow-md border-indigo-600' : 'card hover:bg-slate-50 dark:hover:bg-slate-700/50'}">
                     <span class="text-sm font-medium">${i}</span>
-                    ${hasData ? `<div class="w-1.5 h-1.5 rounded-full mt-1 ${isActive ? 'bg-white' : 'bg-emerald-500'}"></div>` : ''}
+                    ${hasData ? `<div class="w-1.5 h-1.5 rounded-full mt-1 ${isActive ? 'bg-white' : 'bg-orange-500'}"></div>` : ''}
                 </button>`;
             }
 
             let html = `
-                <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-xl font-bold">${d.toLocaleDateString('en-US', {month:'long', year:'numeric'})}</h2>
+                <div class="flex justify-between items-center mb-6 mt-4">
+                    <h2 class="text-xl font-bold text-slate-800 dark:text-white">${d.toLocaleDateString('en-US', {month:'long', year:'numeric'})}</h2>
                 </div>
-                <div class="grid grid-cols-7 gap-1 text-center mb-2 text-xs font-bold text-sub">
-                    <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
-                </div>
+                <div class="grid grid-cols-7 gap-1 text-center mb-2 text-xs font-bold text-sub"><div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div></div>
                 <div class="grid grid-cols-7 gap-2 mb-8">${gridHtml}</div>
-                
                 <div class="p-5 rounded-2xl card mb-4">
                     <h3 class="font-bold mb-3 text-xs uppercase text-sub tracking-wider">Data Management</h3>
                     <div class="flex gap-2">
-                        <button onclick="downloadBackup()" class="flex-1 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 py-3 rounded-xl font-bold text-sm border border-indigo-100 dark:border-indigo-800 flex items-center justify-center gap-2 transition-transform active:scale-95">
-                            <span>💾</span> Backup
-                        </button>
-                        <button onclick="document.getElementById('file-input').click()" class="flex-1 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-300 py-3 rounded-xl font-bold text-sm border border-emerald-100 dark:border-emerald-800 flex items-center justify-center gap-2 transition-transform active:scale-95">
-                            <span>📂</span> Restore
-                        </button>
+                        <button onclick="downloadBackup()" class="flex-1 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 py-3 rounded-xl font-bold text-sm border border-indigo-100 dark:border-indigo-800 flex items-center justify-center gap-2 transition-transform active:scale-95"><span>💾</span> Backup</button>
+                        <button onclick="document.getElementById('file-input').click()" class="flex-1 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-300 py-3 rounded-xl font-bold text-sm border border-emerald-100 dark:border-emerald-800 flex items-center justify-center gap-2 transition-transform active:scale-95"><span>📂</span> Restore</button>
                         <input type="file" id="file-input" class="hidden" accept=".json" onchange="restoreBackup(this)" />
                     </div>
                 </div>
-                
-                <div class="text-center mt-8 mb-4">
-                    <p class="text-[10px] text-sub font-mono opacity-50">App Version: ${APP_VERSION}</p>
-                </div>
+                <div class="text-center mt-8 mb-4"><p class="text-[10px] text-sub font-mono opacity-50">App Version: ${APP_VERSION}</p></div>
             `;
             document.getElementById('main-content').innerHTML = html;
         };
@@ -476,14 +578,46 @@
             save(); renderSkincare(mode);
         };
 
-        window.deleteConfig = (type, item) => {
+        // DELETE MODAL LOGIC
+        window.requestDelete = (type, item) => {
+            itemToDelete = { type, item };
+            document.getElementById('modal-item-name').innerText = item;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        };
+
+        window.closeModal = () => {
+            document.getElementById('modal-overlay').classList.add('hidden');
+            itemToDelete = null;
+        };
+
+        window.confirmDelete = () => {
+            if(!itemToDelete) return;
+            const { type, item } = itemToDelete;
+            
             if(type === 'habit') config.habits = config.habits.filter(x => x !== item);
             else if(type === 'badHabit') config.badHabits = config.badHabits.filter(x => x !== item);
             else if(type === 'skinDay') config.skincareDay = config.skincareDay.filter(x => x !== item);
             else if(type === 'skinNight') config.skincareNight = config.skincareNight.filter(x => x !== item);
+            
             save();
+            closeModal();
+            
             if(type.includes('skin')) renderSkincare(type.includes('Day')?'day':'night');
             else renderHabits(type==='habit'?'good':'bad');
+        };
+
+        window.moveConfigItem = (type, item, direction) => {
+            let list = (type === 'skinDay') ? config.skincareDay : config.skincareNight;
+            const index = list.indexOf(item);
+            if (index === -1) return;
+            if (direction === -1 && index === 0) return;
+            if (direction === 1 && index === list.length - 1) return;
+
+            const temp = list[index];
+            list[index] = list[index + direction];
+            list[index + direction] = temp;
+            save();
+            renderSkincare(type.includes('Day') ? 'day' : 'night');
         };
 
         window.toggleTheme = () => {
@@ -497,7 +631,6 @@
             else document.body.classList.remove('dark');
         };
 
-        // Backup/Restore
         window.downloadBackup = () => {
             const blob = new Blob([JSON.stringify({data, config, theme: isDarkMode})], {type: 'application/json'});
             const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `comeback_backup_${activeDate}.json`; a.click();
