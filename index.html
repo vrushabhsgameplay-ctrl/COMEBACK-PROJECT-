@@ -26,11 +26,16 @@
                     animation: {
                         'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
                         'shimmer': 'shimmer 2s linear infinite',
+                        'burn': 'burn 0.8s ease-in-out infinite alternate',
                     },
                     keyframes: {
                         shimmer: {
                             '0%': { backgroundPosition: '-200% 0' },
                             '100%': { backgroundPosition: '200% 0' }
+                        },
+                        burn: {
+                            '0%': { transform: 'scale(1)', opacity: '0.9' },
+                            '100%': { transform: 'scale(1.1)', opacity: '1' },
                         }
                     }
                 }
@@ -43,7 +48,7 @@
             -webkit-tap-highlight-color: transparent; 
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
-        .fade-in { animation: fadeIn 0.3s ease-out; }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
         
         .glass-header {
@@ -83,35 +88,67 @@
         .text-sub { color: #64748b; }
         .dark .text-sub { color: #94a3b8; }
 
-        /* Modal Overlay */
-        #modal-overlay {
+        #modal-overlay, #profile-modal-overlay {
             background: rgba(0, 0, 0, 0.6);
             backdrop-filter: blur(4px);
         }
 
-        /* Blue Flame Animation */
-        .blue-flame-bg {
-            background: linear-gradient(90deg, #2563eb, #06b6d4, #2563eb);
-            background-size: 200% 100%;
-            animation: shimmer 3s infinite linear;
-        }
-
-        /* Silhouette Filter for Emoji */
         .badger-silhouette {
-            filter: grayscale(100%) brightness(0); /* Black Silhouette */
+            filter: grayscale(100%) brightness(0);
         }
         .dark .badger-silhouette {
-            filter: grayscale(100%) brightness(0) invert(1); /* White Silhouette */
+            filter: grayscale(100%) brightness(0) invert(1);
         }
+
+        /* Loading Screen */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background-color: #0f172a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.7s ease-out;
+        }
+
+        /* Streak Glow Effects */
+        .glow-fire { filter: drop-shadow(0 0 12px rgba(249, 115, 22, 0.8)); }
+        .glow-blue { filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.9)); }
+        .glow-purple { filter: drop-shadow(0 0 20px rgba(168, 85, 247, 0.9)); }
+        
+        /* Live Fire Animation Effect */
+        .live-fire {
+            animation: burn 0.6s infinite alternate;
+            filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.6));
+        }
+        
+        /* Clickable Date */
+        .date-btn:active { transform: scale(0.95); opacity: 0.8; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 transition-colors duration-300">
+
+    <!-- SPLASH SCREEN -->
+    <div id="splash-screen">
+        <div class="text-6xl mb-6 grayscale brightness-0 invert">🦡</div>
+        <h1 class="text-4xl font-black italic tracking-tighter text-white uppercase leading-none text-center">
+            PROJECT <span class="text-indigo-500">COMEBACK</span>
+        </h1>
+        <div class="h-1 w-16 bg-indigo-500 rounded-full my-4"></div>
+        
+        <div class="absolute bottom-10 flex flex-col items-center">
+            <p class="text-[10px] font-bold text-slate-500 tracking-[0.2em] uppercase">Created by</p>
+            <p class="text-xs font-bold text-slate-300 tracking-[0.1em] mt-1">VRUSHABH PATEL</p>
+        </div>
+    </div>
 
     <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col relative shadow-2xl bg-slate-50 dark:bg-darkbg">
         
         <!-- STICKY HEADER -->
         <div class="glass-header sticky top-0 z-20 transition-colors duration-300">
-            <!-- Top Row: Logo & Settings -->
+            <!-- Top Row -->
             <div class="px-6 pt-4 pb-2 flex justify-between items-center">
                 <div class="flex items-center gap-3">
                     <span class="text-3xl badger-silhouette">🦡</span>
@@ -125,27 +162,28 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
+                    <button onclick="openProfileModal()" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-indigo-400 hover:bg-slate-200 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    </button>
                     <button onclick="toggleTheme()" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-yellow-400 hover:bg-slate-200 transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
                     </button>
                 </div>
             </div>
 
-            <!-- Bottom Row: Date Navigation & Streak (Visible on most pages) -->
+            <!-- Bottom Row: Date Navigation -->
             <div id="date-nav-bar" class="px-6 pb-3 flex justify-between items-center">
-                <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5">
-                    <button onclick="changeDate(-1)" class="p-1.5 text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-white transition-colors">
+                <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5 w-full justify-between">
+                    <button onclick="changeDate(-1)" class="p-2 text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-white transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
                     </button>
-                    <span id="header-date" class="mx-2 text-xs font-bold text-slate-700 dark:text-slate-200 uppercase w-24 text-center">TODAY</span>
-                    <button onclick="changeDate(1)" class="p-1.5 text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-white transition-colors">
+                    <!-- CLICKABLE DATE -->
+                    <button onclick="renderCalendar()" class="date-btn mx-2 flex-1 text-center">
+                        <span id="header-date" class="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">TODAY</span>
+                    </button>
+                    <button onclick="changeDate(1)" class="p-2 text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-white transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                     </button>
-                </div>
-
-                <div class="flex items-center text-orange-500 font-bold justify-end text-xs bg-orange-50 dark:bg-orange-900/20 px-2.5 py-1 rounded-md border border-orange-100 dark:border-orange-800/50">
-                    <svg class="w-3.5 h-3.5 mr-1 fill-current animate-pulse-fast" viewBox="0 0 20 20"><path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"></path></svg>
-                    <span id="streak-display">0</span>
                 </div>
             </div>
         </div>
@@ -170,10 +208,37 @@
             </div>
         </div>
 
+        <!-- PROFILE MODAL -->
+        <div id="profile-modal-overlay" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-sm w-full p-6 transform transition-all scale-100 border border-slate-100 dark:border-slate-700">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Your Profile</h3>
+                    <button onclick="closeProfileModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">Name</label>
+                        <input type="text" id="profile-name" class="w-full p-3 rounded-xl input-box outline-none" placeholder="Your Name">
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="flex-1">
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">Height (cm)</label>
+                            <input type="number" id="profile-height" class="w-full p-3 rounded-xl input-box outline-none" placeholder="180">
+                        </div>
+                        <div class="flex-1">
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">Blood Type</label>
+                            <input type="text" id="profile-blood" class="w-full p-3 rounded-xl input-box outline-none" placeholder="O+">
+                        </div>
+                    </div>
+                </div>
+                <button onclick="saveProfile()" class="w-full mt-6 py-3 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg transition-colors">Save Profile</button>
+            </div>
+        </div>
+
         <!-- BOTTOM NAV -->
         <div class="fixed bottom-0 left-0 right-0 border-t border-slate-200/50 dark:border-slate-800/50 glass-nav p-2 pb-safe flex justify-around items-center z-50 max-w-md mx-auto shadow-[0_-4px_20px_rgba(0,0,0,0.05)] transition-colors duration-300">
             <button onclick="renderDashboard()" class="flex flex-col items-center p-2 w-1/5 nav-btn transition-transform active:scale-95" id="nav-dashboard">
-                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2z"></path></svg>
+                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2z"></path></svg>
                 <span class="text-[10px] font-bold tracking-wide">HOME</span>
             </button>
             <button onclick="renderSkincare()" class="flex flex-col items-center p-2 w-1/5 nav-btn transition-transform active:scale-95" id="nav-skincare">
@@ -197,11 +262,28 @@
 
     <!-- JAVASCRIPT LOGIC -->
     <script>
-        const APP_VERSION = "2.8.0 (Global Date Nav & Silhouette)";
+        const APP_VERSION = "3.4.0 (Fix Date & Rename)";
+
+        // --- LOADING SCREEN ---
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.style.opacity = '0';
+                setTimeout(() => splash.remove(), 700);
+            }, 2500); 
+        });
 
         // --- STATE ---
-        let activeDate = new Date().toISOString().split('T')[0];
+        // Helper to get local ISO date YYYY-MM-DD
+        const getLocalISODate = (d) => {
+            const offset = d.getTimezoneOffset();
+            const local = new Date(d.getTime() - (offset * 60 * 1000));
+            return local.toISOString().split('T')[0];
+        };
+
+        let activeDate = getLocalISODate(new Date());
         let currentView = 'dashboard';
+        let calendarViewDate = new Date(activeDate); // State for calendar month navigation
         let isDarkMode = localStorage.getItem('glow_theme') === 'dark';
         let itemToDelete = null;
         
@@ -209,9 +291,13 @@
             habits: ['Drink 2L Water', 'Read 10 Pages', 'Workout'],
             badHabits: ['Sugar', 'Doomscrolling'],
             skincareDay: ['Cleanser', 'Moisturizer', 'Sunscreen'],
-            skincareNight: ['Cleanser', 'Retinol', 'Moisturizer']
+            skincareNight: ['Cleanser', 'Retinol', 'Moisturizer'],
+            profile: { name: '', height: '', blood: '' },
+            lastMeasurementBannerDismissed: null
         };
         
+        if (!config.profile) config.profile = { name: '', height: '', blood: '' };
+
         let data = JSON.parse(localStorage.getItem('glow_data')) || {};
 
         // --- UTILS ---
@@ -231,28 +317,24 @@
             return data[date];
         };
 
-        // --- STREAK CALCULATOR ---
-        const getSpecificHabitStreak = (habitName, type) => {
-            let count = 0;
-            let d = new Date(activeDate);
-            for(let i=0; i<365; i++) {
-                let k = d.toISOString().split('T')[0];
-                const day = data[k];
-                let done = false;
-                if (day) {
-                    if (type === 'good') done = day.habits && day.habits[habitName];
-                    else if (type === 'bad') done = day.badHabits && day.badHabits[habitName];
+        const getLatestMeasurement = (key) => {
+            const todayData = getDayData(activeDate);
+            if(todayData.measurements && todayData.measurements[key]) return todayData.measurements[key];
+            const dates = Object.keys(data).sort().reverse();
+            for(let d of dates) {
+                if(new Date(d) <= new Date(activeDate)) {
+                    if(data[d].measurements && data[d].measurements[key]) {
+                        return data[d].measurements[key];
+                    }
                 }
-                if (done) count++; else break;
-                d.setDate(d.getDate() - 1);
             }
-            return count;
+            return '';
         };
 
         const getGlobalStreak = () => {
             let streak = 0, d = new Date();
             for(let i=0; i<365; i++) {
-                let k = d.toISOString().split('T')[0];
+                let k = getLocalISODate(d);
                 const day = data[k];
                 let activity = false;
                 if(day) {
@@ -266,12 +348,62 @@
             return streak;
         };
 
+        const getSpecificHabitStreak = (habitName, type) => {
+            let count = 0;
+            let d = new Date(activeDate);
+            for(let i=0; i<365; i++) {
+                let k = getLocalISODate(d);
+                const day = data[k];
+                let done = false;
+                if (day) {
+                    if (type === 'good') done = day.habits && day.habits[habitName];
+                    else if (type === 'bad') done = day.badHabits && day.badHabits[habitName];
+                }
+                if (done) count++; else break;
+                d.setDate(d.getDate() - 1);
+            }
+            return count;
+        };
+
+        const getSkincareWeekCircles = () => {
+            let html = '<div class="flex justify-between mb-4 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl">';
+            const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+            
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const k = getLocalISODate(d);
+                const dayLabel = days[d.getDay()];
+                const dayData = data[k];
+                
+                let statusClass = "bg-slate-300 dark:bg-slate-600";
+                if (dayData && dayData.skincare) {
+                    const anyDone = Object.values(dayData.skincare.day || {}).some(v=>v) || Object.values(dayData.skincare.night || {}).some(v=>v);
+                    const dayLen = Object.keys(config.skincareDay).length;
+                    const nightLen = Object.keys(config.skincareNight).length;
+                    const dayCount = Object.values(dayData.skincare.day || {}).filter(v=>v).length;
+                    const nightCount = Object.values(dayData.skincare.night || {}).filter(v=>v).length;
+
+                    if ((dayCount + nightCount) >= (dayLen + nightLen)) statusClass = "bg-indigo-500 border-2 border-indigo-500";
+                    else if (anyDone) statusClass = "bg-transparent border-2 border-indigo-400";
+                }
+
+                html += `
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="w-8 h-8 rounded-full ${statusClass} flex items-center justify-center text-[10px] font-bold text-white transition-all">
+                            ${(statusClass.includes('transparent')) ? '<div class="w-2 h-2 rounded-full bg-indigo-400"></div>' : ''}
+                        </div>
+                        <span class="text-[10px] text-slate-400 font-bold">${dayLabel}</span>
+                    </div>
+                `;
+            }
+            html += '</div>';
+            return html;
+        };
+
         const updateHeader = () => {
             const dateObj = new Date(activeDate);
             document.getElementById('header-date').innerText = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-            
-            const streak = getGlobalStreak();
-            document.getElementById('streak-display').innerText = streak;
             localStorage.setItem('glow_data', JSON.stringify(data));
         };
 
@@ -288,7 +420,7 @@
         const changeDate = (days) => {
             const d = new Date(activeDate);
             d.setDate(d.getDate() + days);
-            activeDate = d.toISOString().split('T')[0];
+            activeDate = getLocalISODate(d);
             updateHeader();
             if(currentView === 'dashboard') renderDashboard();
             else if(currentView === 'habits') renderHabits();
@@ -297,16 +429,34 @@
             else if(currentView === 'calendar') renderCalendar();
         };
 
+        const jumpToDate = (dateStr) => {
+            activeDate = dateStr;
+            updateHeader();
+            renderDashboard();
+        };
+        
+        const changeCalendarMonth = (months) => {
+            const d = new Date(calendarViewDate);
+            d.setMonth(d.getMonth() + months);
+            calendarViewDate = d;
+            renderCalendar();
+        };
+
         // --- VIEWS ---
 
         const renderDashboard = () => {
             currentView = 'dashboard';
             setActiveNav('dashboard');
-            document.getElementById('date-nav-bar').classList.remove('hidden'); // Show date nav
+            document.getElementById('date-nav-bar').classList.remove('hidden');
             
             const day = getDayData(activeDate);
             const streak = getGlobalStreak();
             
+            let fireClass = "text-orange-500 glow-fire";
+            let barColor = "from-orange-500 to-yellow-500";
+            if (streak >= 7) { fireClass = "text-blue-500 glow-blue"; barColor = "from-blue-500 to-cyan-400"; }
+            if (streak >= 30) { fireClass = "text-purple-500 glow-purple"; barColor = "from-purple-500 to-pink-500"; }
+
             const dates = Object.keys(data).sort();
             let startWeight = null, currentWeight = parseFloat(day.measurements?.weight);
             for(let d of dates) { if(data[d]?.measurements?.weight) { startWeight = parseFloat(data[d].measurements.weight); break; } }
@@ -316,7 +466,7 @@
             for(let i=6; i>=0; i--) {
                 const d = new Date();
                 d.setDate(d.getDate() - i);
-                const k = d.toISOString().split('T')[0];
+                const k = getLocalISODate(d);
                 const dayData = data[k];
                 let active = false;
                 if(dayData && (Object.values(dayData.habits||{}).some(v=>v) || Object.values(dayData.skincare?.day||{}).some(v=>v))) active = true;
@@ -324,21 +474,21 @@
                 graphHtml += `
                     <div class="flex flex-col items-center gap-1">
                         <div class="w-8 h-12 rounded-lg ${active ? 'bg-white' : 'bg-white/20'} transition-all"></div>
-                        <span class="text-[10px] text-indigo-100">${d.getDate()}</span>
+                        <span class="text-[10px] text-white/70">${d.getDate()}</span>
                     </div>
                 `;
             }
             
             let html = `
-                <div class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-3xl p-6 text-white shadow-xl shadow-indigo-200/50 dark:shadow-none mb-6 relative overflow-hidden mt-2">
+                <div class="bg-gradient-to-br ${barColor} rounded-3xl p-6 text-white shadow-xl shadow-indigo-200/50 dark:shadow-none mb-6 relative overflow-hidden mt-2 animate-breathe">
                     <div class="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -mr-10 -mt-10 blur-3xl"></div>
                     
                     <div class="relative z-10 flex flex-col items-center py-4">
-                        <div class="text-6xl mb-2 animate-pulse-slow">🔥</div>
+                        <div class="text-6xl mb-2 animate-burn ${fireClass} filter drop-shadow-lg">🔥</div>
                         <h2 class="text-5xl font-black tracking-tight flex items-center gap-2">
                             ${streak} <span class="text-2xl opacity-50 font-medium">Days</span>
                         </h2>
-                        <p class="text-indigo-200 text-sm font-bold uppercase tracking-wider mt-2">Active Streak</p>
+                        <p class="text-white/80 text-sm font-bold uppercase tracking-wider mt-2">Active Streak</p>
                     </div>
                     
                     <div class="flex justify-between items-end mt-6 pt-4 border-t border-white/10">
@@ -350,14 +500,14 @@
                     <div class="flex justify-between mb-3 items-center">
                         <h3 class="font-bold flex gap-2 items-center text-slate-700 dark:text-slate-200">
                             <span class="bg-indigo-100 dark:bg-indigo-900/50 p-1 rounded text-indigo-600 dark:text-indigo-300">⚖️</span> 
-                            Weight Log
+                            Current Weight
                         </h3>
-                        ${diff != 0 ? `<span class="text-xs font-bold px-2 py-1 rounded-md ${diff < 0 ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400'}">${diff > 0 ? '+' : ''}${diff} kg</span>` : ''}
                     </div>
                     <div class="flex items-center gap-3 mb-2 p-3 rounded-xl input-box">
                         <input type="number" placeholder="Log today..." value="${day.measurements?.weight || ''}" onchange="updateMeasurement('weight', this.value)" class="flex-1 bg-transparent text-xl font-bold outline-none" />
                         <span class="text-sub text-xs font-bold uppercase pr-2">kg</span>
                     </div>
+                    ${startWeight ? `<p class="text-xs text-sub mt-2">Started: <strong>${startWeight}kg</strong></p>` : ''}
                 </div>
             `;
             document.getElementById('main-content').innerHTML = html;
@@ -370,42 +520,37 @@
             const day = getDayData(activeDate);
             
             let list = tab === 'good' ? config.habits : config.badHabits;
-            let itemsHtml = list.map(h => {
+            let itemsHtml = list.map((h, index) => {
                 const isChecked = tab === 'good' ? day.habits[h] : day.badHabits[h];
                 const habitStreak = getSpecificHabitStreak(h, tab);
                 
-                let containerClass = "flex justify-between p-4 rounded-xl mb-3 shadow-sm transition-all duration-300 transform active:scale-[0.99] border ";
+                let containerClass = "flex justify-between p-4 rounded-xl card mb-3 shadow-sm transition-all duration-300 transform active:scale-[0.99] border ";
                 let iconHtml = "";
-                let textStyle = "";
+                let textStyle = "font-medium text-slate-700 dark:text-slate-200";
                 let streakBadge = "";
 
                 if (isChecked) {
                     if (tab === 'good') {
-                        if (habitStreak >= 7) {
-                            containerClass += "blue-flame-bg border-transparent text-white shadow-lg shadow-blue-500/30";
-                            iconHtml = `<div class="w-6 h-6 flex items-center justify-center text-lg animate-bounce">💠</div>`;
-                            textStyle = "font-bold text-white drop-shadow-md";
-                            streakBadge = `<span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full ml-2">🔥 ${habitStreak}</span>`;
-                        } else if (habitStreak >= 3) {
-                            containerClass += "bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 border-transparent text-white shadow-md shadow-orange-500/30";
-                            iconHtml = `<div class="w-6 h-6 flex items-center justify-center text-lg animate-pulse">🔥</div>`;
-                            textStyle = "font-bold text-white drop-shadow-sm";
-                            streakBadge = `<span class="text-[10px] font-bold bg-black/20 px-2 py-0.5 rounded-full ml-2">🔥 ${habitStreak}</span>`;
+                        // Dynamic Color based on streak
+                        if (habitStreak >= 30) {
+                            containerClass = "flex justify-between p-4 rounded-xl mb-3 shadow-lg transition-all duration-300 transform active:scale-[0.99] border bg-gradient-to-r from-purple-500 to-pink-500 border-transparent text-white";
+                            iconHtml = `<div class="w-6 h-6 flex items-center justify-center text-lg animate-bounce">👑</div>`;
+                        } else if (habitStreak >= 7) {
+                            containerClass = "flex justify-between p-4 rounded-xl mb-3 shadow-lg transition-all duration-300 transform active:scale-[0.99] border blue-flame-bg border-transparent text-white";
+                            iconHtml = `<div class="w-6 h-6 flex items-center justify-center text-lg animate-pulse">💠</div>`;
                         } else {
-                            containerClass += "bg-gradient-to-r from-orange-400 to-yellow-400 border-transparent text-white";
+                            containerClass = "flex justify-between p-4 rounded-xl mb-3 shadow-sm transition-all duration-300 transform active:scale-[0.99] border bg-gradient-to-r from-emerald-500 to-teal-500 border-transparent text-white";
                             iconHtml = `<div class="w-6 h-6 flex items-center justify-center text-lg">🔥</div>`;
-                            textStyle = "font-bold text-white";
-                            streakBadge = `<span class="text-[10px] font-bold bg-black/10 px-2 py-0.5 rounded-full ml-2">${habitStreak}</span>`;
                         }
+                        textStyle = "font-bold text-white";
+                        streakBadge = `<span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full ml-2">${habitStreak}🔥</span>`;
                     } else {
-                        containerClass += "bg-gradient-to-r from-gray-900 to-red-900 border-transparent text-white";
+                        containerClass = "flex justify-between p-4 rounded-xl mb-3 shadow-sm transition-all duration-300 transform active:scale-[0.99] border bg-gradient-to-r from-gray-900 to-red-900 border-transparent text-white";
                         iconHtml = `<div class="w-6 h-6 flex items-center justify-center text-lg animate-pulse">💀</div>`;
                         textStyle = "font-bold text-red-200 line-through decoration-red-500/50";
                     }
                 } else {
-                    containerClass += "card";
                     iconHtml = `<div class="w-6 h-6 rounded-lg border-2 border-slate-300 dark:border-slate-600"></div>`;
-                    textStyle = "font-medium text-slate-700 dark:text-slate-200";
                 }
                 
                 return `
@@ -419,19 +564,23 @@
                             </div>
                         </div>
                     </div>
-                    <button onclick="requestDelete('${tab === 'good' ? 'habit' : 'badHabit'}', '${h}')" class="${isChecked ? 'text-white/70 hover:text-white' : 'text-slate-300 hover:text-red-500'} transition-colors p-1 px-3">🗑</button>
+                    <div class="flex gap-1 items-center">
+                        <button onclick="event.stopPropagation(); requestDelete('${tab === 'good' ? 'habit' : 'badHabit'}', '${h}')" class="p-2 text-slate-300 hover:text-red-500 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>
                 </div>`;
             }).join('');
 
             let html = `
                 <div class="flex p-1 rounded-xl mb-6 bg-slate-200/50 dark:bg-slate-800 mt-2">
-                    <button onclick="renderHabits('good')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${tab==='good' ? 'bg-white dark:bg-slate-700 shadow text-orange-600 dark:text-orange-400' : 'text-sub'}">Build 🔥</button>
-                    <button onclick="renderHabits('bad')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${tab==='bad' ? 'bg-white dark:bg-slate-700 shadow text-red-600 dark:text-red-400' : 'text-sub'}">Break 💀</button>
+                    <button onclick="renderHabits('good')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${tab==='good' ? 'bg-white dark:bg-slate-700 shadow text-emerald-600 dark:text-emerald-400' : 'text-sub'}">Build 🔥</button>
+                    <button onclick="renderHabits('bad')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${tab==='bad' ? 'bg-white dark:bg-slate-700 shadow text-rose-600 dark:text-rose-400' : 'text-sub'}">Break 💀</button>
                 </div>
                 <div class="space-y-1">${itemsHtml}</div>
                 <div class="mt-6 flex gap-2">
-                    <input type="text" id="new-habit-input" placeholder="New habit..." class="flex-1 p-3.5 rounded-xl input-box outline-none focus:border-orange-500 transition-colors" />
-                    <button onclick="addHabit('${tab}')" class="px-5 rounded-xl text-white font-bold text-lg shadow-md transition-transform active:scale-95 ${tab==='good' ? 'bg-orange-500 hover:bg-orange-600' : 'bg-red-600 hover:bg-red-700'}">+</button>
+                    <input type="text" id="new-habit-input" placeholder="New habit..." class="flex-1 p-3.5 rounded-xl input-box outline-none focus:border-indigo-500 transition-colors" />
+                    <button onclick="addHabit('${tab}')" class="px-5 rounded-xl text-white font-bold text-lg shadow-md transition-transform active:scale-95 ${tab==='good' ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-rose-500 hover:bg-rose-600'}">+</button>
                 </div>
             `;
             document.getElementById('main-content').innerHTML = html;
@@ -442,11 +591,11 @@
             setActiveNav('skincare');
             document.getElementById('date-nav-bar').classList.remove('hidden');
             const day = getDayData(activeDate);
-            
             let list = mode === 'day' ? config.skincareDay : config.skincareNight;
             let log = mode === 'day' ? day.skincare.day : day.skincare.night;
+            let weekCircles = getSkincareWeekCircles();
 
-            let itemsHtml = list.map(item => {
+            let itemsHtml = list.map((item, index) => {
                 const isChecked = log[item];
                 return `
                 <div class="flex justify-between items-center p-3 rounded-xl card mb-3 shadow-sm transition-all active:scale-[0.99]">
@@ -455,14 +604,21 @@
                         <span class="${isChecked ? 'line-through text-sub' : 'font-medium'}">${item}</span>
                     </div>
                     <div class="flex items-center gap-1">
-                        <button onclick="moveConfigItem('skin${mode === 'day' ? 'Day' : 'Night'}', '${item}', -1)" class="p-2 text-slate-300 hover:text-indigo-500">↑</button>
-                        <button onclick="moveConfigItem('skin${mode === 'day' ? 'Day' : 'Night'}', '${item}', 1)" class="p-2 text-slate-300 hover:text-indigo-500">↓</button>
-                        <button onclick="requestDelete('skin${mode === 'day' ? 'Day' : 'Night'}', '${item}')" class="p-2 text-slate-300 hover:text-rose-500">🗑</button>
+                        <button onclick="moveConfigItem('skin${mode === 'day' ? 'Day' : 'Night'}', '${item}', -1)" class="p-2 text-slate-300 hover:text-indigo-500">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+                        </button>
+                        <button onclick="moveConfigItem('skin${mode === 'day' ? 'Day' : 'Night'}', '${item}', 1)" class="p-2 text-slate-300 hover:text-indigo-500">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <button onclick="requestDelete('skin${mode === 'day' ? 'Day' : 'Night'}', '${item}')" class="p-2 text-slate-300 hover:text-rose-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
                     </div>
                 </div>`;
             }).join('');
 
             let html = `
+                ${weekCircles}
                 <div class="flex p-1 rounded-xl mb-6 bg-slate-200/50 dark:bg-slate-800 mt-2">
                     <button onclick="renderSkincare('day')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${mode==='day' ? 'bg-white dark:bg-slate-700 shadow text-blue-600 dark:text-blue-400' : 'text-sub'}">☀️ AM</button>
                     <button onclick="renderSkincare('night')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${mode==='night' ? 'bg-white dark:bg-slate-700 shadow text-indigo-600 dark:text-indigo-400' : 'text-sub'}">🌙 PM</button>
@@ -480,19 +636,21 @@
             currentView = 'body';
             setActiveNav('body');
             document.getElementById('date-nav-bar').classList.remove('hidden');
-            const day = getDayData(activeDate);
-            const measurements = day.measurements || {};
-            const fields = ['Weight', 'Height', 'Waist', 'Hips', 'Chest', 'Biceps', 'Thighs', 'Calves', 'Stomach'];
+            const fields = ['Weight', 'Waist', 'Hips', 'Chest', 'Biceps', 'Thighs', 'Calves', 'Stomach'];
             
-            let html = `<h2 class="text-xl font-black mb-4 uppercase tracking-tight pl-1 text-slate-800 dark:text-white mt-2">Measurements</h2><div class="grid grid-cols-2 gap-3">`;
+            let html = `<h2 class="text-xl font-black mb-4 uppercase tracking-tight pl-1 text-slate-800 dark:text-white mt-2">Daily Stats</h2><div class="grid grid-cols-2 gap-3">`;
             fields.forEach(f => {
                 const key = f.toLowerCase();
+                const val = getLatestMeasurement(key);
+                const isToday = getDayData(activeDate).measurements?.[key];
+                const textColor = isToday ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500';
+                
                 html += `
                 <div class="p-3.5 rounded-xl card shadow-sm">
                     <label class="text-[10px] font-bold text-indigo-500 dark:text-indigo-400 uppercase tracking-wider mb-1 block">${f}</label>
                     <div class="flex items-end gap-2">
-                        <input type="number" value="${measurements[key] || ''}" onchange="updateMeasurement('${key}', this.value)" class="text-xl font-bold w-full outline-none border-b border-slate-100 dark:border-slate-700 focus:border-indigo-500 bg-transparent transition-colors" placeholder="-" />
-                        <span class="text-[10px] text-sub mb-1">${f==='Height'?'cm':(f==='Weight'?'kg':'in')}</span>
+                        <input type="number" value="${val}" onchange="updateMeasurement('${key}', this.value)" class="text-xl font-bold w-full outline-none border-b border-slate-100 dark:border-slate-700 focus:border-indigo-500 bg-transparent transition-colors ${textColor}" placeholder="-" />
+                        <span class="text-[10px] text-sub mb-1">${f==='Weight'?'kg':'in'}</span>
                     </div>
                 </div>`;
             });
@@ -503,29 +661,32 @@
         const renderCalendar = () => {
             currentView = 'calendar';
             setActiveNav('calendar');
-            document.getElementById('date-nav-bar').classList.add('hidden'); // Hide date nav on calendar
+            document.getElementById('date-nav-bar').classList.add('hidden');
             
-            const d = new Date(activeDate);
+            const d = new Date(calendarViewDate); // Use calendar view date
             const month = d.getMonth();
             const year = d.getFullYear();
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             
             let gridHtml = '';
             for(let i=1; i<=daysInMonth; i++) {
-                const dateKey = new Date(year, month, i).toISOString().split('T')[0];
+                // Fix: construct date in local time 
+                const dateKey = getLocalISODate(new Date(year, month, i));
                 const hasData = data[dateKey]?.habits && Object.values(data[dateKey].habits).some(v=>v);
                 const isActive = dateKey === activeDate;
                 
                 gridHtml += `
-                <button onclick="activeDate='${dateKey}'; updateHeader(); renderCalendar();" class="aspect-square rounded-lg flex flex-col items-center justify-center relative border transition-all ${isActive ? 'bg-indigo-600 text-white shadow-md border-indigo-600' : 'card hover:bg-slate-50 dark:hover:bg-slate-700/50'}">
+                <button onclick="jumpToDate('${dateKey}')" class="aspect-square rounded-lg flex flex-col items-center justify-center relative border transition-all ${isActive ? 'bg-indigo-600 text-white shadow-md border-indigo-600' : 'card hover:bg-slate-50 dark:hover:bg-slate-700/50'}">
                     <span class="text-sm font-medium">${i}</span>
                     ${hasData ? `<div class="w-1.5 h-1.5 rounded-full mt-1 ${isActive ? 'bg-white' : 'bg-orange-500'}"></div>` : ''}
                 </button>`;
             }
 
             let html = `
-                <div class="flex justify-between items-center mb-6 mt-4">
+                <div class="flex justify-between items-center mb-6 mt-4 px-2">
+                    <button onclick="changeCalendarMonth(-1)" class="p-2 text-slate-500 hover:text-indigo-600 transition-colors"><</button>
                     <h2 class="text-xl font-bold text-slate-800 dark:text-white">${d.toLocaleDateString('en-US', {month:'long', year:'numeric'})}</h2>
+                    <button onclick="changeCalendarMonth(1)" class="p-2 text-slate-500 hover:text-indigo-600 transition-colors">></button>
                 </div>
                 <div class="grid grid-cols-7 gap-1 text-center mb-2 text-xs font-bold text-sub"><div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div></div>
                 <div class="grid grid-cols-7 gap-2 mb-8">${gridHtml}</div>
@@ -562,6 +723,7 @@
             if(!day.measurements) day.measurements = {};
             day.measurements[key] = val;
             save();
+            renderBody();
         };
 
         window.addHabit = (tab) => {
@@ -578,7 +740,7 @@
             save(); renderSkincare(mode);
         };
 
-        // DELETE MODAL LOGIC
+        // DELETE LOGIC ONLY
         window.requestDelete = (type, item) => {
             itemToDelete = { type, item };
             document.getElementById('modal-item-name').innerText = item;
@@ -593,15 +755,12 @@
         window.confirmDelete = () => {
             if(!itemToDelete) return;
             const { type, item } = itemToDelete;
-            
             if(type === 'habit') config.habits = config.habits.filter(x => x !== item);
             else if(type === 'badHabit') config.badHabits = config.badHabits.filter(x => x !== item);
             else if(type === 'skinDay') config.skincareDay = config.skincareDay.filter(x => x !== item);
             else if(type === 'skinNight') config.skincareNight = config.skincareNight.filter(x => x !== item);
-            
             save();
             closeModal();
-            
             if(type.includes('skin')) renderSkincare(type.includes('Day')?'day':'night');
             else renderHabits(type==='habit'?'good':'bad');
         };
@@ -612,12 +771,32 @@
             if (index === -1) return;
             if (direction === -1 && index === 0) return;
             if (direction === 1 && index === list.length - 1) return;
-
             const temp = list[index];
             list[index] = list[index + direction];
             list[index + direction] = temp;
             save();
             renderSkincare(type.includes('Day') ? 'day' : 'night');
+        };
+
+        window.openProfileModal = () => {
+            document.getElementById('profile-name').value = config.profile.name || '';
+            document.getElementById('profile-height').value = config.profile.height || '';
+            document.getElementById('profile-blood').value = config.profile.blood || '';
+            document.getElementById('profile-modal-overlay').classList.remove('hidden');
+        };
+        window.closeProfileModal = () => document.getElementById('profile-modal-overlay').classList.add('hidden');
+        window.saveProfile = () => {
+            config.profile.name = document.getElementById('profile-name').value;
+            config.profile.height = document.getElementById('profile-height').value;
+            config.profile.blood = document.getElementById('profile-blood').value;
+            save();
+            closeProfileModal();
+        };
+
+        window.dismissBanner = () => {
+            config.lastMeasurementBannerDismissed = new Date().toISOString();
+            save();
+            renderDashboard();
         };
 
         window.toggleTheme = () => {
@@ -653,6 +832,9 @@
         };
 
         // --- INIT ---
+        // Sync calendar view with active date initially
+        calendarViewDate = new Date(activeDate);
+        
         applyTheme();
         updateHeader();
         renderDashboard();
